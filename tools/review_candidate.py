@@ -33,6 +33,7 @@ def main():
         if path.is_file():files[rel.as_posix()]={'size':path.stat().st_size,'sha256':build.digest(path)}
     swift_lex.SOURCE=source
     records=[row for path in sorted((source/'Sources/MLXLoRAStudio').rglob('*.swift'))
+             if not path.name.startswith('._')
              for row in swift_lex.strings_in_file(path)]
     app_files=build.manifest(app)
     caches={p:v for p,v in app_files.items() if '__pycache__' in Path(p).parts and p.endswith('.pyc')}

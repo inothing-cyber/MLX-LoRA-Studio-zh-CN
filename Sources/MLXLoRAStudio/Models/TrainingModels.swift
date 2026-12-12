@@ -8,6 +8,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
     case upload
     case guide
     case runs
+    case mcp
     case about
 
     var id: String { rawValue }
@@ -20,6 +21,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
         case .upload: "上传到 HF"
         case .guide: "算法指南"
         case .runs: "运行记录"
+        case .mcp: "MCP 服务器"
         case .about: "关于"
         }
     }
@@ -32,6 +34,7 @@ enum SidebarSection: String, CaseIterable, Identifiable {
         case .upload: "arrow.up.circle"
         case .guide: "book"
         case .runs: "chart.xyaxis.line"
+        case .mcp: "point.3.connected.trianglepath.dotted"
         case .about: "info.circle"
         }
     }
@@ -40,10 +43,12 @@ enum SidebarSection: String, CaseIterable, Identifiable {
 enum TrainMode: String, CaseIterable, Identifiable {
     case sft
     case dpo
+    case dsla
     case ftpo
     case cpo
     case orpo
     case grpo
+    case klpo
     case onlineDPO = "online_dpo"
     case xpo
     case rlhfReinforce = "rlhf_reinforce"
@@ -55,10 +60,12 @@ enum TrainMode: String, CaseIterable, Identifiable {
         switch self {
         case .sft: "SFT"
         case .dpo: "DPO"
+        case .dsla: "DSLA"
         case .ftpo: "FTPO"
         case .cpo: "CPO"
         case .orpo: "ORPO"
         case .grpo: "GRPO"
+        case .klpo: "KLPO"
         case .onlineDPO: "Online DPO"
         case .xpo: "XPO"
         case .rlhfReinforce: "RLHF Reinforce"
@@ -69,8 +76,8 @@ enum TrainMode: String, CaseIterable, Identifiable {
     var family: String {
         switch self {
         case .sft: "监督学习（Supervised）"
-        case .dpo, .ftpo, .cpo, .orpo: "偏好学习（Preference）"
-        case .grpo, .onlineDPO, .xpo, .rlhfReinforce, .ppo: "强化学习／在线（RL / Online）"
+        case .dpo, .dsla, .ftpo, .cpo, .orpo: "偏好学习（Preference）"
+        case .grpo, .klpo, .onlineDPO, .xpo, .rlhfReinforce, .ppo: "强化学习／在线（RL / Online）"
         }
     }
 
@@ -80,6 +87,8 @@ enum TrainMode: String, CaseIterable, Identifiable {
             "使用提示与回答（prompt/completion）或对话（chat）示例学习。适合作为调整文风、领域知识和指令遵循能力的第一步。"
         case .dpo:
             "通过冻结的参考模型（reference model），让模型更偏好优选回答（chosen），而非被拒绝的回答（rejected）。"
+        case .dsla:
+            "在 DPO、ORPO 或 CPO 上增加隐藏状态对齐项，让 chosen 回答在 latent space 中更贴近 prompt。"
         case .ftpo:
             "针对 Antidoom 偏好数据中的最终 token 分布（final-token distribution）进行优化，修复推理中的反复循环（reasoning doom loops）。"
         case .cpo:
@@ -88,6 +97,8 @@ enum TrainMode: String, CaseIterable, Identifiable {
             "将监督学习与 preference odds 合并到同一个高效的偏好优化目标中。"
         case .grpo:
             "每组生成多个回答（completions），再通过奖励函数（reward functions）改进行为。"
+        case .klpo:
+            "为每个 prompt 采样一个 completion，用显式估计的 KL 惩罚，将 policy 回归到由 reward 调整的目标。"
         case .onlineDPO:
             "训练过程中采样回答（completions），并由评审模型（judge）构建在线偏好数据。"
         case .xpo:
@@ -102,10 +113,10 @@ enum TrainMode: String, CaseIterable, Identifiable {
     var datasetHint: String {
         switch self {
         case .sft: "默认：mlx-community/JOSIE-v2-Instruct-5K"
-        case .dpo, .cpo: "默认：mlx-community/Human-Like-DPO"
+        case .dpo, .cpo, .dsla: "默认：mlx-community/Human-Like-DPO"
         case .ftpo: "默认：mlx-community/gemma-3-27b-it-antislop-ftpo-preference-dataset"
         case .orpo: "默认：mlx-community/Josiefied-Qwen3-dpo-v1-flat"
-        case .grpo: "默认：mlx-community/Dolci-Think-RL-7B-2k"
+        case .grpo, .klpo: "默认：mlx-community/Dolci-Think-RL-7B-2k"
         case .onlineDPO, .xpo, .rlhfReinforce, .ppo: "默认：mlx-community/Human-Like-DPO"
         }
     }
@@ -119,7 +130,9 @@ enum TrainMode: String, CaseIterable, Identifiable {
         switch self {
         case .sft:
             "mlx-community/JOSIE-v2-Instruct-5K"
-        case .dpo, .cpo:
+        case .dpo, .cpo, .dsla:
+            // DSLA uses the DPO dataset class with a strict prompt-prefix
+            // check, so any prompt/chosen/rejected dataset works.
             "mlx-community/Human-Like-DPO"
         case .ftpo:
             "mlx-community/gemma-3-27b-it-antislop-ftpo-preference-dataset"
@@ -128,8 +141,8 @@ enum TrainMode: String, CaseIterable, Identifiable {
             // has `prompt` too, but the DPO examples in the upstream repo
             // use the flat version which has no `prompt`.
             "mlx-community/Josiefied-Qwen3-dpo-v1-flat"
-        case .grpo:
-            // GRPO needs a `prompt` field. gsm8k uses `question`/`answer`
+        case .grpo, .klpo:
+            // GRPO and KLPO share the prompt/answer dataset class. GRPO needs a `prompt` field. gsm8k uses `question`/`answer`
             // and fails; this reasoning dataset matches the official
             // `grpo_minimal.ipynb` example.
             "mlx-community/Dolci-Think-RL-7B-2k"
@@ -140,23 +153,45 @@ enum TrainMode: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Whether the mode always loads a frozen reference model. DSLA only
+    /// needs one with its DPO objective; use
+    /// `TrainingConfig.needsReferenceModel` for the per-run answer.
     var needsReference: Bool {
         switch self {
         case .dpo, .ftpo, .grpo, .onlineDPO, .xpo, .rlhfReinforce, .ppo: true
-        case .sft, .cpo, .orpo: false
+        case .sft, .dsla, .cpo, .orpo, .klpo: false
         }
     }
 
     var needsJudge: Bool {
         switch self {
         case .onlineDPO, .xpo, .rlhfReinforce, .ppo: true
-        case .sft, .dpo, .ftpo, .cpo, .orpo, .grpo: false
+        case .sft, .dpo, .dsla, .ftpo, .cpo, .orpo, .grpo, .klpo: false
+        }
+    }
+
+    /// Modes that score generated samples with a judge and accept
+    /// `micro_batch_size` to bound that scoring memory.
+    var supportsMicroBatching: Bool { needsJudge }
+
+    /// Modes that read GRPO-style reward functions.
+    var usesRewardFunctions: Bool {
+        switch self {
+        case .grpo, .klpo: true
+        default: false
+        }
+    }
+
+    var supportsEfficientLongContext: Bool {
+        switch self {
+        case .sft, .dpo, .cpo, .orpo: true
+        default: false
         }
     }
 
     var supportsQAT: Bool {
         switch self {
-        case .sft, .dpo, .orpo: true
+        case .sft, .dpo, .dsla, .orpo: true
         default: false
         }
     }
@@ -173,6 +208,66 @@ enum SFTLossType: String, CaseIterable, Identifiable {
         case .nll: "NLL"
         case .chunkedNLL: "Chunked NLL"
         case .dft: "Dynamic Fine-Tuning"
+        }
+    }
+}
+
+enum DSLALossType: String, CaseIterable, Identifiable {
+    case dpo
+    case orpo
+    case cpo
+
+    var id: String { rawValue }
+    var title: String { rawValue.uppercased() }
+}
+
+enum DSLALatentVariant: String, CaseIterable, Identifiable {
+    case both
+    case similarity
+    case direction
+
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+}
+
+enum DSLALatentPooling: String, CaseIterable, Identifiable {
+    case answerMean = "answer_mean"
+    case lastToken = "last_token"
+    case lastKMean = "last_k_mean"
+    case promptAnswerMean = "prompt_answer_mean"
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .answerMean: "Answer mean"
+        case .lastToken: "Last token"
+        case .lastKMean: "Last-k mean"
+        case .promptAnswerMean: "Prompt + answer mean"
+        }
+    }
+}
+
+enum KLPORoute: String, CaseIterable, Identifiable {
+    case token
+    case sequence
+
+    var id: String { rawValue }
+    var title: String { rawValue.capitalized }
+}
+
+enum KLPOKLEstimator: String, CaseIterable, Identifiable {
+    case mc
+    case topk
+    case binary
+    case full
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .mc: "Monte Carlo"
+        case .topk: "Top-K"
+        case .binary: "Binary"
+        case .full: "Full vocabulary"
         }
     }
 }
@@ -503,6 +598,8 @@ struct TrainingConfig: Equatable {
     var stepsPerEval = 200
     var saveEvery = 100
     var test = false
+    /// Abort as soon as a reported training metric contains NaN or infinity.
+    var stopOnBadMetric = true
     var testBatches = 100
     var maxSeqLength = 2048
     var gradCheckpoint = true
@@ -559,11 +656,31 @@ struct TrainingConfig: Equatable {
     var ftpoContextFeature = "context_with_chat_template"
     var ftpoRejectedFeature = "rejected_decoded"
     var ftpoChosenFeature = "multi_chosen_decoded"
+    var recurrenceChunkSize = 64
+    var microBatchSize = 0
+    var dslaLoss: DSLALossType = .dpo
+    var latentWeight = 0.1
+    var latentMargin = 0.05
+    var latentGamma = 10.0
+    var latentVariant: DSLALatentVariant = .both
+    var latentPooling: DSLALatentPooling = .answerMean
+    var latentLayer = "final"
+    var klpoRoute: KLPORoute = .token
+    var klpoKLEstimator: KLPOKLEstimator = .mc
+    var klpoMCSamples = 128
+    var klpoTopK = 128
+    var klpoTailFloor = 0.000001
     var qatEnable = false
     var qatBits = 8
     var qatGroupSize = 64
     var qatStartStep = 1
     var qatInterval = 1
+
+    /// Whether this run loads a frozen reference model (DSLA only does
+    /// with its DPO objective).
+    var needsReferenceModel: Bool {
+        trainMode.needsReference || (trainMode == .dsla && dslaLoss == .dpo)
+    }
 
     var selectedGRPORewardFunctionNames: [String] {
         let names = rewardFunctions
@@ -635,6 +752,7 @@ struct TrainingConfig: Equatable {
             "adapter_path": overrideAdapterPath ?? adapterPath,
             "save_every": saveEvery,
             "test": test,
+            "stop_on_bad_metric": stopOnBadMetric,
             "test_batches": testBatches,
             "max_seq_length": maxSeqLength,
             "grad_checkpoint": gradCheckpoint,
@@ -683,6 +801,31 @@ struct TrainingConfig: Equatable {
         } else {
             spec["iters"] = iters
             spec["epochs"] = NSNull()
+        }
+        // mlx-lm-lora 5.x settings. Set outside the literal above to keep
+        // the Swift type checker fast on this large dictionary.
+        spec["efficient_long_context"] = efficientLongContext && trainMode.supportsEfficientLongContext
+        spec["recurrence_chunk_size"] = max(1, recurrenceChunkSize)
+        spec["qat_enable"] = qatEnable && trainMode.supportsQAT
+        if trainMode == .dsla {
+            let layer = latentLayer.trimmingCharacters(in: .whitespacesAndNewlines)
+            spec["dsla_loss"] = dslaLoss.rawValue
+            spec["latent_weight"] = latentWeight
+            spec["latent_margin"] = latentMargin
+            spec["latent_gamma"] = latentGamma
+            spec["latent_variant"] = latentVariant.rawValue
+            spec["latent_pooling"] = latentPooling.rawValue
+            spec["latent_layer"] = layer.isEmpty ? "final" : layer
+        }
+        if trainMode == .klpo {
+            spec["klpo_route"] = klpoRoute.rawValue
+            spec["klpo_kl_estimator"] = klpoKLEstimator.rawValue
+            spec["klpo_mc_samples"] = klpoMCSamples
+            spec["klpo_top_k"] = klpoTopK
+            spec["klpo_tail_floor"] = klpoTailFloor
+        }
+        if trainMode.supportsMicroBatching, microBatchSize > 0 {
+            spec["micro_batch_size"] = microBatchSize
         }
         if let lrSchedule = learningRateScheduleSpec {
             spec["lr_schedule"] = lrSchedule
@@ -738,6 +881,24 @@ struct TrainingConfig: Equatable {
                 ]
             ]
         }
+    }
+}
+
+/// A point-in-time copy of a training configuration waiting for the runner.
+struct QueuedTrainingRun: Identifiable, Equatable {
+    let id: UUID
+    let config: TrainingConfig
+    let queuedAt: Date
+
+    init(config: TrainingConfig, queuedAt: Date = .now) {
+        self.id = UUID()
+        self.config = config
+        self.queuedAt = queuedAt
+    }
+
+    var title: String {
+        let modelName = config.model.split(separator: "/").last.map(String.init) ?? config.model
+        return "\(modelName) · \(config.trainMode.title) · \(config.trainType.title)"
     }
 }
 
@@ -1195,6 +1356,12 @@ extension TrainingConfig {
         if trainMode.needsJudge, !judge.isEmpty {
             parts += ["--judge", judge]
         }
+        if trainMode == .dsla {
+            parts += ["--dsla-loss", dslaLoss.rawValue]
+        }
+        if trainMode == .klpo {
+            parts += ["--klpo-route", klpoRoute.rawValue, "--klpo-kl-estimator", klpoKLEstimator.rawValue]
+        }
         return parts
             .map { $0.contains(" ") ? "\"\($0)\"" : $0 }
             .joined(separator: " ")
@@ -1245,9 +1412,24 @@ extension TrainingConfig {
         config.qatGroupSize = intValue(spec["qat_group_size"]) ?? config.qatGroupSize
         config.qatStartStep = intValue(spec["qat_start_step"]) ?? config.qatStartStep
         config.qatInterval = intValue(spec["qat_interval"]) ?? config.qatInterval
+        config.recurrenceChunkSize = intValue(spec["recurrence_chunk_size"]) ?? config.recurrenceChunkSize
+        config.microBatchSize = intValue(spec["micro_batch_size"]) ?? config.microBatchSize
+        config.klpoMCSamples = intValue(spec["klpo_mc_samples"]) ?? config.klpoMCSamples
+        config.klpoTopK = intValue(spec["klpo_top_k"]) ?? config.klpoTopK
+        config.latentWeight = doubleValue(spec["latent_weight"]) ?? config.latentWeight
+        config.latentMargin = doubleValue(spec["latent_margin"]) ?? config.latentMargin
+        config.latentGamma = doubleValue(spec["latent_gamma"]) ?? config.latentGamma
+        config.klpoTailFloor = doubleValue(spec["klpo_tail_floor"]) ?? config.klpoTailFloor
+        if let v = spec["dsla_loss"] as? String, let loss = DSLALossType(rawValue: v) { config.dslaLoss = loss }
+        if let v = spec["latent_variant"] as? String, let variant = DSLALatentVariant(rawValue: v) { config.latentVariant = variant }
+        if let v = spec["latent_pooling"] as? String, let pooling = DSLALatentPooling(rawValue: v) { config.latentPooling = pooling }
+        if let v = spec["latent_layer"] as? String { config.latentLayer = v }
+        if let v = spec["klpo_route"] as? String, let route = KLPORoute(rawValue: v) { config.klpoRoute = route }
+        if let v = spec["klpo_kl_estimator"] as? String, let estimator = KLPOKLEstimator(rawValue: v) { config.klpoKLEstimator = estimator }
 
         // Booleans
         config.test = boolValue(spec["test"]) ?? config.test
+        config.stopOnBadMetric = boolValue(spec["stop_on_bad_metric"]) ?? config.stopOnBadMetric
         config.gradCheckpoint = boolValue(spec["grad_checkpoint"]) ?? config.gradCheckpoint
         config.efficientLongContext = boolValue(spec["efficient_long_context"])
             ?? config.efficientLongContext

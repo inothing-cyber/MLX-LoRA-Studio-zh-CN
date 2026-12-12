@@ -44,14 +44,14 @@ def main():
     run('python-tests',[str(args.python),'-B','-m','unittest','discover','-s','Tests','-p','test_*.py','-v'])
     run('update-tool-tests',[sys.executable,'-B','-m','unittest','discover','-s','tool_tests','-v'])
     swift=run('swift-tests',['swift','test','--scratch-path',str(out/'swift-tests')])
-    if '16 tests' not in swift:raise ValueError('Unexpected Swift test count; review test discovery')
+    if '19 tests' not in swift:raise ValueError('Unexpected Swift test count; review test discovery')
     migration=json.loads(run('same-version-migration',[sys.executable,'-B',str(PROJECT/'tools/localize.py'),
                               'migrate','--source',str(localize.UPSTREAM)]))
     if migration['missing_or_changed_count'] or migration['new_display_candidates_count']:
         raise ValueError('Reviewed-version migration is not stable')
-    summary={'configuration_cases_identical':len(specs[0]),'display_contracts_passed':13,
-             'numeric_contracts_passed':13,'original_python_tests_passed':9,
-             'original_swift_tests_passed':11,'metric_tests_passed':5,'metric_cases_passed':13,
+    summary={'configuration_cases_identical':len(specs[0]),'display_contracts_passed':19,
+             'numeric_contracts_passed':13,'original_python_tests_passed':19,
+             'original_swift_tests_passed':14,'metric_tests_passed':5,'metric_cases_passed':13,
              'same_version_migration_passed':True,'real_training_started':False}
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     print(json.dumps(summary,indent=2))

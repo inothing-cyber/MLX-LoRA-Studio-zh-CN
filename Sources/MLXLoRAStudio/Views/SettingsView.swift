@@ -120,10 +120,10 @@ struct SettingsView: View {
 
                 Section("包更新") {
                     LabeledContent("内置后端") {
-                        Text("mlx-lm-lora 3.1.2")
+                        Text("mlx-lm-lora 5.10.2")
                             .foregroundStyle(.secondary)
                     }
-                    Text("这是每次构建应用时复制进来的后端。3.1.2 版本为 recurrent 和 hybrid SSM model 添加了自动 memory-safe training 支持，无需额外配置。")
+                    Text("这是应用构建时打包的后端。5.10.2 支持按 epoch 设置训练预算，并新增 calculate_iters MCP 工具，同时改进了已完成任务识别和 Hugging Face 数据集加载。该版本要求 Python 3.11 或更新版本。")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

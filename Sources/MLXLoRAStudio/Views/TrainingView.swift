@@ -22,6 +22,7 @@ struct TrainingView: View {
                             subtitle: "\(store.training.trainMode.title) 使用 \(store.training.trainType.title)",
                             symbol: "cpu"
                         )
+                        TrainingQueueSection(store: store)
 
                         ModeStrip(config: $store.training)
                         ModelDataSection(config: $store.training)
@@ -30,6 +31,7 @@ struct TrainingView: View {
                         CoreTrainingSection(config: $store.training)
                         FTPOSection(config: $store.training)
                         PreferenceSection(config: $store.training)
+                        DSLASection(config: $store.training)
                         GRPOSection(config: $store.training)
                         OnlinePreferenceSection(config: $store.training)
                         QATSection(config: $store.training)
@@ -59,6 +61,55 @@ struct TrainingView: View {
     private func effectiveCollapsed(shouldAutoCollapse: Bool) -> Bool {
         if let manual = manualConsoleCollapsed { return manual }
         return shouldAutoCollapse
+    }
+}
+
+private struct TrainingQueueSection: View {
+    let store: AppStore
+
+    var body: some View {
+        if store.trainingRunner.isRunning || !store.queuedTrainingRuns.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    SectionTitle("训练队列")
+                    Spacer()
+                    if !store.queuedTrainingRuns.isEmpty {
+                        Button("清空") { store.clearQueuedTraining() }
+                            .buttonStyle(.plain)
+                    }
+                }
+                Text("保存当前设置的快照并加入队列。当前任务结束后，将启动下一项任务。")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    store.enqueueCurrentTraining()
+                } label: {
+                    Label("将当前配置加入队列", systemImage: "text.badge.plus")
+                }
+                .disabled(!store.trainingRunner.isRunning)
+
+                ForEach(store.queuedTrainingRuns) { queued in
+                    HStack(spacing: 10) {
+                        Image(systemName: "arrow.turn.down.right")
+                            .foregroundStyle(.secondary)
+                        Text(queued.title)
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                        Spacer(minLength: 8)
+                        Button {
+                            store.removeQueuedTraining(queued.id)
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                        .help("移除排队任务")
+                    }
+                }
+            }
+            .formBlock()
+        }
     }
 }
 
@@ -96,8 +147,8 @@ private struct ModeStrip: View {
                 .foregroundStyle(.secondary)
             }
 
-            // The 8-mode segmented picker (SFT/DPO/CPO/ORPO/GRPO/Online
-            // DPO/XPO/RLHF Reinforce/PPO). We use the original
+            // The 12-mode segmented picker (SFT/DPO/DSLA/FTPO/CPO/ORPO/GRPO/
+            // KLPO/Online DPO/XPO/RLHF Reinforce/PPO). We use the original
             // segmented style — the wide rows make it easy to scan all
             // available algorithms at a glance, and a dropdown menu
             // hides the choice set behind a click. The user explicitly
@@ -343,10 +394,17 @@ private struct CoreTrainingSection: View {
             if config.gradCheckpoint {
                 NumberField("梯度累积步数（Gradient accumulation steps）", value: $config.gradientAccumulationSteps)
             }
-            ToggleRow("高效长上下文（Efficient long context）", isOn: $config.efficientLongContext)
-            if config.efficientLongContext {
-                NumberField("序列分块长度（Sequence step size）", value: $config.seqStepSize)
+            if config.trainMode.supportsEfficientLongContext {
+                ToggleRow("高效长上下文（Efficient long context）", isOn: $config.efficientLongContext)
+                if config.efficientLongContext {
+                    NumberField("序列分块长度（Sequence step size）", value: $config.seqStepSize)
+                }
             }
+            NumberField("递归分块大小（Recurrence chunk size）", value: $config.recurrenceChunkSize)
+            Text("适用于 Qwen3.5/Next、Kimi Linear、Mamba、Jamba、Nemotron-H 等混合架构和 SSM 模型的训练分块大小。较小的分块占用更少内存，但需要更多重计算。普通 Transformer 不使用此项。")
+                .foregroundStyle(.secondary)
+                .font(.callout)
+                .fixedSize(horizontal: false, vertical: true)
             ToggleRow("屏蔽提示部分的 loss（Mask prompt loss）", isOn: $config.maskPrompt)
             if config.trainMode == .sft {
                 Picker("SFT 损失函数（SFT loss）", selection: $config.sftLossType) {
@@ -365,6 +423,8 @@ private struct CoreTrainingSection: View {
                 ToggleRow("对合并模型反量化（Dequantize）", isOn: $config.fuseDequantize)
                 ToggleRow("合并后移除 adapters", isOn: $config.fuseRemoveAdapters)
             }
+            ToggleRow("遇到 NaN 或无穷值时停止（Stop on NaN or infinite metrics）", isOn: $config.stopOnBadMetric)
+                .help("当报告的 loss 或其他数值指标出现 NaN 或无穷值时停止任务。")
             ToggleRow("评估测试数据（test split）", isOn: $config.test)
             if config.test {
                 NumberField("测试批数（Test Batches）", value: $config.testBatches)
@@ -419,6 +479,7 @@ private struct PreferenceSection: View {
         let mode = config.trainMode
         if mode != .sft
             && mode != .ftpo
+            && mode != .klpo
             && mode != .onlineDPO
             && mode != .xpo
             && mode != .ppo
@@ -437,12 +498,50 @@ private struct PreferenceSection: View {
                     Text("IPO").tag("ipo")
                     Text("DPOP").tag("dpop")
                 }
-                if config.trainMode.needsReference {
+                if config.needsReferenceModel {
                     TextField("参考模型路径（Reference model）", text: $config.referenceModelPath)
                 }
-                if config.trainMode.needsJudge {
-                    TextField("评审模型（Judge）或 human", text: $config.judge)
+            }
+            .formBlock()
+        }
+    }
+}
+
+private struct DSLASection: View {
+    @Binding var config: TrainingConfig
+
+    var body: some View {
+        if config.trainMode == .dsla {
+            VStack(alignment: .leading, spacing: 14) {
+                SectionTitle("DSLA 潜在表示对齐（Latent Alignment）")
+                Picker("偏好目标（Preference objective）", selection: $config.dslaLoss) {
+                    ForEach(DSLALossType.allCases) { Text($0.title).tag($0) }
                 }
+                .pickerStyle(.segmented)
+                Text(config.dslaLoss == .dpo
+                     ? "DSLA-DPO 会加载冻结的 reference model。"
+                     : "DSLA-\(config.dslaLoss.title) 无需 reference model。")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                HStack {
+                    FloatingField("潜在对齐权重（Latent weight）", value: $config.latentWeight)
+                    FloatingField("间隔（Margin）", value: $config.latentMargin)
+                    FloatingField("锐度（Gamma）", value: $config.latentGamma)
+                }
+                HStack {
+                    Picker("变体（Variant）", selection: $config.latentVariant) {
+                        ForEach(DSLALatentVariant.allCases) { Text(StudioL10n.display($0.title)).tag($0) }
+                    }
+                    Picker("池化方式（Pooling）", selection: $config.latentPooling) {
+                        ForEach(DSLALatentPooling.allCases) { Text(StudioL10n.display($0.title)).tag($0) }
+                    }
+                }
+                TextField("潜在表示层（Latent layer：final、middle、late 或 block 索引）", text: $config.latentLayer)
+                    .studioFieldLabel("潜在表示层（Latent layer）")
+                Text("DSLA 不支持 Efficient long context。可用 gradient checkpointing 和递归分块大小控制内存占用。")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .formBlock()
         }
@@ -454,31 +553,61 @@ private struct GRPOSection: View {
     @State private var showingRewardFileImporter = false
 
     var body: some View {
-        if config.trainMode == .grpo {
+        if config.trainMode.usesRewardFunctions {
             VStack(alignment: .leading, spacing: 14) {
-                SectionTitle("GRPO 生成与奖励")
-                HStack {
-                    NumberField("组大小（Group）", value: $config.groupSize)
-                    NumberField("回答长度（Completion）", value: $config.maxCompletionLength)
-                    FloatingField("采样温度（Temp）", value: $config.temperature)
-                    FloatingField("裁剪阈值（Epsilon）", value: $config.epsilon)
-                }
-                HStack {
-                    FloatingField("Top P 阈值（Top P）", value: $config.topP)
-                    NumberField("Top K 数量（Top K）", value: $config.topK)
-                    FloatingField("Min P 阈值（Min P）", value: $config.minP)
-                    TextField("裁剪上界（Epsilon high）", text: $config.epsilonHigh)
-                }
-                HStack {
-                    Picker("GRPO 损失函数（GRPO Loss）", selection: $config.grpoLossType) {
-                        Text("GRPO").tag("grpo")
-                        Text("BNPO").tag("bnpo")
-                        Text("DR GRPO").tag("dr_grpo")
+                if config.trainMode == .klpo {
+                    SectionTitle("KLPO 生成与奖励（Generation And Rewards）")
+                    HStack {
+                        NumberField("回答长度（Completion）", value: $config.maxCompletionLength)
+                        FloatingField("采样温度（Temp）", value: $config.temperature)
+                        FloatingField("KL 系数（Beta）", value: $config.beta)
                     }
-                    Picker("重要性比粒度（Importance）", selection: $config.importanceSamplingLevel) {
-                        Text("默认").tag("")
-                        Text("Token").tag("token")
-                        Text("序列级（Sequence）").tag("sequence")
+                    HStack {
+                        Picker("回归粒度（Route）", selection: $config.klpoRoute) {
+                            ForEach(KLPORoute.allCases) { Text(StudioL10n.display($0.title)).tag($0) }
+                        }
+                        Picker("KL 估计器（KL estimator）", selection: $config.klpoKLEstimator) {
+                            ForEach(KLPOKLEstimator.allCases) { Text(StudioL10n.display($0.title)).tag($0) }
+                        }
+                    }
+                    if config.klpoKLEstimator == .mc {
+                        NumberField("MC 采样数（MC samples）", value: $config.klpoMCSamples)
+                    }
+                    if config.klpoKLEstimator == .topk {
+                        HStack {
+                            NumberField("Top-K 头部大小（Top-K head）", value: $config.klpoTopK)
+                            FloatingField("尾部概率下限（Tail floor）", value: $config.klpoTailFloor)
+                        }
+                    }
+                    Text("每个 prompt 采样一个回答，无需 reference model。MC 和 Binary 的开销最低，Full 会为每个 token 保留完整 vocabulary。")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    SectionTitle("GRPO 生成与奖励")
+                    HStack {
+                        NumberField("组大小（Group）", value: $config.groupSize)
+                        NumberField("回答长度（Completion）", value: $config.maxCompletionLength)
+                        FloatingField("采样温度（Temp）", value: $config.temperature)
+                        FloatingField("裁剪阈值（Epsilon）", value: $config.epsilon)
+                    }
+                    HStack {
+                        FloatingField("Top P 阈值（Top P）", value: $config.topP)
+                        NumberField("Top K 数量（Top K）", value: $config.topK)
+                        FloatingField("Min P 阈值（Min P）", value: $config.minP)
+                        TextField("裁剪上界（Epsilon high）", text: $config.epsilonHigh)
+                    }
+                    HStack {
+                        Picker("GRPO 损失函数（GRPO Loss）", selection: $config.grpoLossType) {
+                            Text("GRPO").tag("grpo")
+                            Text("BNPO").tag("bnpo")
+                            Text("DR GRPO").tag("dr_grpo")
+                        }
+                        Picker("重要性比粒度（Importance）", selection: $config.importanceSamplingLevel) {
+                            Text("默认").tag("")
+                            Text("Token").tag("token")
+                            Text("序列级（Sequence）").tag("sequence")
+                        }
                     }
                 }
                 VStack(alignment: .leading, spacing: 10) {
@@ -489,7 +618,7 @@ private struct GRPOSection: View {
                             config.useDefaultGRPORewardFunctions()
                         }
                         .buttonStyle(.borderless)
-                        .help("清除自定义选择，让 GRPO 使用后端默认的奖励函数集合。")
+                        .help("清除自定义选择，改用训练器的默认 reward functions。")
                     }
                     ForEach(GRPORewardFunction.defaults) { reward in
                         GRPORewardFunctionRow(
@@ -590,7 +719,11 @@ private struct OnlinePreferenceSection: View {
                     if config.trainMode == .ppo {
                         FloatingField("裁剪阈值（Epsilon）", value: $config.epsilon)
                     }
+                    NumberField("微批大小（Micro batch）", value: $config.microBatchSize)
                 }
+                Text("限制 judge 评分时的内存占用。设为 0 时一次为整个 batch 评分。")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
                 Picker("评审方式（Judge）", selection: $config.judgeKind) {
                     ForEach(JudgeKind.allCases) { kind in
                         Text(kind.title).tag(kind)
@@ -601,7 +734,7 @@ private struct OnlinePreferenceSection: View {
                     applyJudgeKind(kind)
                 }
                 if config.judgeKind == .llm {
-                    TextField("评审模型（Judge model）", text: $config.judge)
+                    TextField("评审模型（Judge model，必填）", text: $config.judge)
                 }
                 HStack(alignment: .top, spacing: 12) {
                     InfoPill(text: "评审模型：\(judgeDisplayName)", symbol: "scales")
@@ -624,7 +757,7 @@ private struct OnlinePreferenceSection: View {
     private var judgeDisplayName: String {
         let trimmed = config.judge.trimmingCharacters(in: .whitespacesAndNewlines)
         if config.judgeKind == .user { return "用户／人工（User / human）" }
-        return trimmed.isEmpty ? "默认" : trimmed
+        return trimmed.isEmpty ? "未设置" : trimmed
     }
 
     private func applyJudgeKind(_ kind: JudgeKind) {
@@ -724,6 +857,12 @@ private struct QATSection: View {
     @Binding var config: TrainingConfig
 
     var body: some View {
+        if config.trainMode.supportsQAT {
+            qatBody
+        }
+    }
+
+    private var qatBody: some View {
         VStack(alignment: .leading, spacing: 14) {
             SectionTitle("QAT")
             ToggleRow("启用 QAT 投影（projection）", isOn: qatEnableBinding)

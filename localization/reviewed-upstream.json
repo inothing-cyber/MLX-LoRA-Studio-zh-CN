@@ -1,14 +1,15 @@
 {
   "repository": "Goekdeniz-Guelmez/MLX-LoRA-Studio",
-  "tag": "v2.0.3",
-  "version": "2.0.3",
-  "commit": "69e34a31aca717b6d5a0a4f5306e25cf7c0b18f1",
-  "translation_revision": "2026-10-21-console-usability",
-  "source_manifest_sha256": "902f47625244c6b84d041791bb3d71ee24f63f6d23428c3aba88dd06ba24bcce",
-  "original_app_manifest_sha256": "400930610b8bb5e17e4d7c8e49f6e8a1d871fa019c676a688609fb6918a68e3b",
-  "bundled_backend_version": "3.1.2",
+  "tag": "v3.0.0",
+  "version": "3.0.0",
+  "commit": "ed9af61a4cd67fd587209f064dcdd404440b344f",
+  "translation_revision": "2026-12-12-zh-cn",
+  "source_manifest_sha256": "77a8a5abf0cf0b984183f593a4206d01c1eeab2d7f7c8666591d86b8eb76fadd",
+  "original_app_manifest_sha256": "99867fa85c10560cce86e5eac4dfaec4fd8bc6995b0e307f2bc81e86873886d3",
+  "bundled_backend_version": "5.10.2",
   "architecture": "arm64",
   "minimum_macos": "14.0",
   "update_policy": "Detect and report only. A new version or moved tag requires reviewed source/app manifests, translation migration, tests and a separate release.",
-  "optional_app_cache_manifest_sha256": "4c12383ecb051a1ab09d2654e5adf79514e821f24b2f1c527029135b4e296b62"
+  "optional_app_cache_manifest_sha256": "15c891aa5ef256640aba0f5851e04833e955ba7c415ff8c694e3d05f39d06a57",
+  "release_tag_commit": "38354a2ecf9205ce4c3bb2b38a74c9e7dac6a570"
 }

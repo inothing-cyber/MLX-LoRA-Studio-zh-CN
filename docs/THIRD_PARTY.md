@@ -2,9 +2,9 @@
 
 | 部分 | 来源 | 许可证与处理 |
 | --- | --- | --- |
-| MLX LoRA Studio 应用源码与原图标 | Gökdeniz Gülmez，官方 v2.0.3 | MIT，原版权与 LICENSE 保留 |
+| MLX LoRA Studio 应用源码与原图标 | Gökdeniz Gülmez，官方 v3.0.0 | MIT，原版权与 LICENSE 保留 |
 | 中文适配、词条及维护工具 | 本仓库 | MIT，原作者与修改范围在 NOTICE 中说明 |
-| 官方应用内置 mlx-lm-lora v3.1.2 | Goekdeniz-Guelmez/mlx-lm-lora | Apache 2.0，许可证随应用保留；本项目不改后端文件 |
+| 官方应用内置 mlx-lm-lora v5.10.2 | Goekdeniz-Guelmez/mlx-lm-lora | Apache 2.0，许可证随应用保留；本项目不改后端文件 |
 
 模型权重、数据集、Python 环境、MLX／其他 Python 包不附在本仓库源码中。软件运行时使用用户选定的环境，其各自许可继续适用。引用论文用来审校术语，不表示其作者为本项目背书；不收录论文全文。
 

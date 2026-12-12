@@ -2,24 +2,25 @@
 
 基于 [MLX LoRA Studio](https://github.com/Goekdeniz-Guelmez/MLX-LoRA-Studio) 的非官方简体中文适配，适用于 Apple Silicon Mac。原作者：Gökdeniz Gülmez；中文适配维护账号：inothing-cyber。
 
-当前已审定：**官方 v2.0.3**，汉化修订 **2026-10-21-console-usability**。不代表未来官方版本已兼容。
+当前已审定：**官方 v3.0.0**，汉化修订 **2026-12-12-zh-cn**。不代表未来官方版本已兼容。
 
 ## 中文版包含什么
 
 - 一般界面、帮助与算法指南的中文说明；参数采用“中文＋英文原名”，例如“学习率（Learning Rate）”。
 - SFT、LoRA、DPO、token、tokens/s、模型 ID、JSON 字段、公式与提示词保留原文；Live memory 显示为“实时内存”。
+- 新版 DSLA、KLPO、训练队列、递归分块、微批和 MCP 服务器页面及状态说明。
 - 常驻参数标签、数值输入提示、可换行图例，以及窄窗展开控制台时的上下布局。
 - 独立审定的吞吐量显示修复：只修正读数和历史记录的显示，不重写已有日志或指标文件。
 
-训练后端、模型权重、Python 环境与训练配置不会因汉化而更新。971 是审定的显示资源出现次数，不是翻译覆盖率百分比。
+训练后端、模型权重、Python 环境与训练配置不会因汉化而更新。1133 是审定的显示资源出现次数，不是翻译覆盖率百分比。
 
 ## 译文与论文出处
 
-界面与指南直接依据官方 v2.0.3 英文源码翻译，中文表述由本项目 AI 辅助翻译、整理。参见[译文来源说明](docs/TRANSLATION_SOURCES.md)、[逐条原文与译文索引](docs/translation_sources/README.md)以及[18 篇论文与 9 项其他一手资料](docs/REFERENCES.md)。论文用于核对算法和术语；参数、字段、默认值及应用行为以对应版本实现为准。新增提示和必要澄清在来源说明中单独标明。
+界面与指南直接依据官方 v3.0.0 英文源码翻译，中文表述由本项目 AI 辅助翻译、整理。参见[译文来源说明](docs/TRANSLATION_SOURCES.md)、[逐条原文与译文索引](docs/translation_sources/README.md)以及[19 篇论文与 11 项其他一手资料](docs/REFERENCES.md)。论文用于核对算法和术语；参数、字段、默认值及应用行为以对应版本实现为准。新增提示和必要澄清在来源说明中单独标明。
 
 ## 下载与使用
 
-从 [Releases 下载中文版应用 ZIP](https://github.com/inothing-cyber/MLX-LoRA-Studio-zh-CN/releases/latest)，解压后将应用放入“应用程序”。`Source code` 和 `source` ZIP 是源码，需要自行构建。
+在 [3.0.0 中文版发布页](https://github.com/inothing-cyber/MLX-LoRA-Studio-zh-CN/releases/tag/v3.0.0-zh.20261212) 下载 `.app.zip`，解压后将“MLX LoRA Studio 中文版”放入“应用程序”。发布页也提供源码和 SHA-256 校验文件。
 
 支持 Apple Silicon / macOS 14 及以上。当前构建使用本地 ad-hoc 签名，**没有 Apple Developer ID 公证**；签名核对不等于已获得 Apple 公证。不要运行来源不明的重打包版本。
 
@@ -42,15 +43,15 @@ python3 tools/upstream.py fetch --output .cache/upstream
 # 核对源码、译文、补丁与当前提交的中文源码一致。
 python3 tools/localize.py verify --source .cache/upstream
 
-# 路径换成已下载的官方 v2.0.3 应用；输出目录必须尚不存在。
-python3 tools/build.py --original-app "/path/to/MLX LoRA Studio.app" --output dist
+# 路径换成官方 v3.0.0 DMG 中的应用；输出目录必须尚不存在。
+python3 tools/build.py --original-app "/path/to/MLX LoRA Studio.app" --output dist --public-package
 ```
 
-构建会核对官方应用内容与已审定清单，生成中文 `.app`、ZIP、SHA256SUMS 和构建报告。后端完整复制并逐项比较，不下载依赖或更换训练器。除了已逐字节审定的可选 Python 缓存，额外文件或内容变化会停止构建；建议使用新下载、未使用过的对应官方应用。不能靠修改版本号跳过审查。
+构建会核对官方应用内容与已审定清单，生成中文 `.app`、ZIP、SHA256SUMS 和构建报告。公开包省略内置的 Git 元数据和 Python 缓存，并将训练器 README 的本机路径示例换为通用路径。其余后端文件与官方构建逐字节一致。请以官方 DMG 中的应用作为构建输入。
 
 ## 验证与已知边界
 
-见 [验证说明](docs/VALIDATION.md)。当前训练配置对照及原有测试通过，早期有限 SFT 检查的 loss 与 adapter 哈希一致；没有统计依据承诺所有模型／算法绝对零速度差异。
+见 [验证说明](docs/VALIDATION.md)。当前训练配置对照及原有测试通过，本次未运行实际训练测速。
 
 普通日志滚动、清空、折叠／展开已离线检查。特殊辅助功能滚动动作曾在 SwiftUI 内部异常；没有宣称所有辅助功能接口均通过。当前布局画面只覆盖已检查的窄窗／宽窗，未穷尽所有尺寸与系统版本。
 

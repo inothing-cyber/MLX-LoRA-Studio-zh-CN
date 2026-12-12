@@ -928,7 +928,7 @@ private struct SettingsGrid: View {
                 row("微调方式（Train type）", spec.trainType.title)
                 row("优化器（Optimizer）", spec.optimizer.title)
                 row("量化（Quantization）", spec.quantization.title)
-                if spec.trainMode.needsReference, !spec.referenceModelPath.isEmpty {
+                if spec.needsReferenceModel, !spec.referenceModelPath.isEmpty {
                     row("参考模型（Reference model）", spec.referenceModelPath)
                 }
                 if spec.trainMode.needsJudge, !spec.judge.isEmpty {
@@ -957,6 +957,7 @@ private struct SettingsGrid: View {
             settingsGroup("开关（Toggles）") {
                 row("梯度检查点（Grad checkpoint）", spec.gradCheckpoint ? "on" : "off")
                 row("高效长上下文（Efficient long context）", spec.efficientLongContext ? "on" : "off")
+                row("递归分块（Recurrence chunk）", "\(spec.recurrenceChunkSize)")
                 row("屏蔽提示部分的损失（Mask prompt）", spec.maskPrompt ? "on" : "off")
                 row("合并权重（Fuse）", spec.fuse ? "on" : "off")
             }
@@ -1001,6 +1002,38 @@ private struct SettingsGrid: View {
                 if spec.trainMode == .rlhfReinforce {
                     row("奖励缩放（Reward scaling）", String(format: "%.2f", spec.rewardScaling))
                 }
+                if spec.trainMode.supportsMicroBatching, spec.microBatchSize > 0 {
+                    row("微批大小（Micro batch）", "\(spec.microBatchSize)")
+                }
+            }
+        case .dsla:
+            settingsGroup("DSLA") {
+                row("目标（Objective）", spec.dslaLoss.title)
+                row("β (beta)", String(format: "%.3f", spec.beta))
+                if spec.dslaLoss != .orpo {
+                    row("Loss type", spec.dpoCpoLossType)
+                }
+                row("潜在对齐权重（Latent weight）", String(format: "%.3f", spec.latentWeight))
+                row("潜在间隔（Latent margin）", String(format: "%.3f", spec.latentMargin))
+                row("潜在表示 γ（Latent γ）", String(format: "%.1f", spec.latentGamma))
+                row("变体（Variant）", spec.latentVariant.title)
+                row("池化方式（Pooling）", spec.latentPooling.title)
+                row("层（Layer）", spec.latentLayer)
+            }
+        case .klpo:
+            settingsGroup("KLPO") {
+                row("β (beta)", String(format: "%.3f", spec.beta))
+                row("回归粒度（Route）", spec.klpoRoute.title)
+                row("KL 估计器（KL estimator）", spec.klpoKLEstimator.title)
+                if spec.klpoKLEstimator == .mc {
+                    row("MC 采样数（MC samples）", "\(spec.klpoMCSamples)")
+                }
+                if spec.klpoKLEstimator == .topk {
+                    row("Top-K", "\(spec.klpoTopK)")
+                    row("尾部概率下限（Tail floor）", String(format: "%.0e", spec.klpoTailFloor))
+                }
+                row("Max completion length", "\(spec.maxCompletionLength)")
+                row("Temperature", String(format: "%.2f", spec.temperature))
             }
         case .ftpo:
             settingsGroup("FTPO") {

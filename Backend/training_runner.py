@@ -13,6 +13,7 @@ import os
 import re
 import resource
 import sys
+from collections import OrderedDict
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -33,6 +34,7 @@ from mlx_lm_lora.train import (
 from mlx_lm_lora.trainer.cpo_trainer import CPOTrainingArgs, train_cpo
 from mlx_lm_lora.trainer.datasets import CacheDataset, load_dataset
 from mlx_lm_lora.trainer.dpo_trainer import DPOTrainingArgs, train_dpo
+from mlx_lm_lora.trainer.dsla_trainer import DSLATrainingArgs, train_dsla
 from mlx_lm_lora.trainer.ftpo_trainer import FTPOTrainingArgs, train_ftpo
 from mlx_lm_lora.trainer.grpo_reward_functions import (
     get_default_reward_functions,
@@ -40,6 +42,7 @@ from mlx_lm_lora.trainer.grpo_reward_functions import (
     list_available_reward_functions,
 )
 from mlx_lm_lora.trainer.grpo_trainer import GRPOTrainingArgs, train_grpo
+from mlx_lm_lora.trainer.klpo_trainer import KLPOTrainingArgs, train_klpo
 from mlx_lm_lora.trainer.online_dpo_trainer import (
     OnlineDPOTrainingArgs,
     train_online_dpo,
@@ -63,6 +66,26 @@ datasets_module = importlib.import_module("mlx_lm_lora.trainer.datasets")
 
 REFERENCE_MODES = {"dpo", "ftpo", "grpo", "online_dpo", "ppo", "rlhf_reinforce", "xpo"}
 JUDGE_MODES = {"online_dpo", "ppo", "rlhf_reinforce", "xpo"}
+REWARD_FUNCTION_MODES = {"grpo", "klpo"}
+MICRO_BATCH_MODES = {"online_dpo", "ppo", "rlhf_reinforce", "xpo"}
+DSLA_LOSSES = {"dpo", "orpo", "cpo"}
+DSLA_VARIANTS = {"similarity", "direction", "both"}
+DSLA_POOLINGS = {"answer_mean", "last_token", "last_k_mean", "prompt_answer_mean"}
+KLPO_ROUTES = {"token", "sequence"}
+KLPO_KL_ESTIMATORS = {"mc", "topk", "binary", "full"}
+
+
+def needs_reference_model(args) -> bool:
+    """Whether this run loads a frozen reference model.
+
+    DSLA only needs one when its underlying preference objective is DPO;
+    the ORPO and CPO variants are reference-free.
+    """
+    if args.train_mode in REFERENCE_MODES:
+        return True
+    return args.train_mode == "dsla" and getattr(args, "dsla_loss", "dpo") == "dpo"
+
+DEFAULT_DATASET_CACHE_ITEMS = 512
 STUDIO_OUT = sys.stdout
 OPTIMIZER_CLASSES = {
     "sgd": optim.SGD,
@@ -240,14 +263,50 @@ def _positive_float(value: Any, name: str) -> float:
     return number
 
 
-class StudioCallback(TrainingCallback):
-    """Emit structured metrics plus compact app-terminal progress lines."""
+class NonFiniteMetricError(RuntimeError):
+    """Raised when a reported training metric cannot be used safely."""
 
-    def __init__(self, stream=STUDIO_OUT, guard: ResourceGuard | None = None):
+
+class StudioCallback(TrainingCallback):
+    """Emit metrics and optionally abort when a reported value is non-finite."""
+
+    def __init__(
+        self,
+        stream=STUDIO_OUT,
+        guard: ResourceGuard | None = None,
+        stop_on_bad_metric: bool = False,
+    ):
         self.stream = stream
         self.guard = guard
+        self.stop_on_bad_metric = stop_on_bad_metric
+
+    @staticmethod
+    def _non_finite_value(value: Any, path: str) -> str | None:
+        if hasattr(value, "tolist"):
+            try:
+                value = value.tolist()
+            except Exception:
+                return None
+        if isinstance(value, (float, np.floating)) and not math.isfinite(float(value)):
+            return path
+        if isinstance(value, (list, tuple)):
+            for index, item in enumerate(value):
+                found = StudioCallback._non_finite_value(item, f"{path}[{index}]")
+                if found:
+                    return found
+        return None
 
     def _emit(self, event: str, payload: dict[str, Any]) -> None:
+        if self.stop_on_bad_metric:
+            for key, value in payload.items():
+                found = self._non_finite_value(value, key)
+                if found:
+                    step = payload.get("iteration", "unknown")
+                    raise NonFiniteMetricError(
+                        f"Stopping because {event} metric '{found}' is NaN or infinite "
+                        f"at iteration {step}. The run may be unstable; review the "
+                        "learning rate, batch size, sequence length, and data."
+                    )
         if self.guard is not None:
             self.guard.check(f"reporting {event} metrics")
         serializable = {
@@ -337,6 +396,21 @@ def _test_metrics_from_output(output: str, iteration: int) -> dict[str, Any]:
     if rewards:
         metrics["test_chosen_reward"] = float(rewards.group(1))
         metrics["test_rejected_reward"] = float(rewards.group(2))
+    else:
+        dsla_rewards = re.search(
+            r"Chosen reward:\s*([-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?),\s*rejected reward:\s*([-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?)",
+            plain,
+            flags=re.IGNORECASE,
+        )
+        if dsla_rewards:
+            metrics["test_chosen_reward"] = float(dsla_rewards.group(1))
+            metrics["test_rejected_reward"] = float(dsla_rewards.group(2))
+    if "test_loss" not in metrics:
+        dsla_loss = _first_float(
+            r"\bTest loss:\s*([-+]?\d+(?:\.\d+)?(?:e[-+]?\d+)?)", plain
+        )
+        if dsla_loss is not None:
+            metrics["test_loss"] = dsla_loss
     return metrics
 
 
@@ -363,7 +437,15 @@ def _normalize_spec(spec: dict[str, Any]) -> SimpleNamespace:
     args["hf_dataset"] = args.get("hf_dataset") or None
     args["lr_schedule"] = args.get("lr_schedule") or None
 
+    # Sampling knobs and the judge system prompt are not in every
+    # mlx-lm-lora CONFIG_DEFAULTS release, and Studio omits empty strings
+    # from the spec, so give them stable defaults here.
+    args.setdefault("top_p", 0.95)
+    args.setdefault("top_k", 20)
+    args.setdefault("min_p", 0.0)
+
     for key in (
+        "judge_system",
         "reference_model_path",
         "resume_adapter_file",
         "reward_weights",
@@ -409,6 +491,54 @@ def _normalize_spec(spec: dict[str, Any]) -> SimpleNamespace:
         ]
     elif isinstance(args.get("alpha"), (int, float)):
         args["alpha"] = [float(args["alpha"])]
+    args["recurrence_chunk_size"] = _positive_int(
+        args.get("recurrence_chunk_size") or 64, "recurrence_chunk_size"
+    )
+    if args.get("micro_batch_size") in (None, "", 0):
+        args["micro_batch_size"] = None
+    else:
+        args["micro_batch_size"] = _positive_int(
+            args.get("micro_batch_size"), "micro_batch_size"
+        )
+
+    mode = args.get("train_mode")
+    if mode == "dsla":
+        args["dsla_loss"] = _choice(args.get("dsla_loss"), DSLA_LOSSES, "dsla_loss")
+        args["latent_variant"] = _choice(
+            args.get("latent_variant"), DSLA_VARIANTS, "latent_variant"
+        )
+        args["latent_pooling"] = _choice(
+            args.get("latent_pooling"), DSLA_POOLINGS, "latent_pooling"
+        )
+        args["latent_weight"] = float(args.get("latent_weight"))
+        args["latent_margin"] = float(args.get("latent_margin"))
+        args["latent_gamma"] = _positive_float(args.get("latent_gamma"), "latent_gamma")
+        args["latent_layer"] = str(args.get("latent_layer") or "final").strip()
+        if args.get("efficient_long_context"):
+            # DSLA pools hidden states over whole responses, so the
+            # sequence-chunked forward pass cannot be used.
+            studio_log(
+                "DSLA does not support efficient long context; running with full sequences."
+            )
+            args["efficient_long_context"] = False
+    if mode == "klpo":
+        args["klpo_route"] = _choice(args.get("klpo_route"), KLPO_ROUTES, "klpo_route")
+        args["klpo_kl_estimator"] = _choice(
+            args.get("klpo_kl_estimator"), KLPO_KL_ESTIMATORS, "klpo_kl_estimator"
+        )
+        args["klpo_mc_samples"] = _positive_int(
+            args.get("klpo_mc_samples"), "klpo_mc_samples"
+        )
+        args["klpo_top_k"] = _positive_int(args.get("klpo_top_k"), "klpo_top_k")
+        args["klpo_tail_floor"] = _positive_float(
+            args.get("klpo_tail_floor"), "klpo_tail_floor"
+        )
+    if mode in JUDGE_MODES and not str(args.get("judge") or "").strip():
+        raise ValueError(
+            f"Training mode '{mode}' requires a judge model. "
+            "Enter a judge model id, or choose the User judge for human feedback."
+        )
+
     args["seq_step_size"] = (
         int(args.get("seq_step_size") or 512)
         if args.get("efficient_long_context")
@@ -416,6 +546,13 @@ def _normalize_spec(spec: dict[str, Any]) -> SimpleNamespace:
     )
 
     return SimpleNamespace(**args)
+
+
+def _choice(value: Any, allowed: set[str], name: str) -> str:
+    text = str(value or "").strip()
+    if text not in allowed:
+        raise ValueError(f"{name} must be one of: {', '.join(sorted(allowed))}.")
+    return text
 
 
 class _SystemPromptFallbackDataset:
@@ -443,6 +580,59 @@ class _SystemPromptFallbackDataset:
     def __iter__(self):
         for index in range(len(self)):
             yield self[index]
+
+
+class BoundedCacheDataset(CacheDataset):
+    """Cache recently tokenized examples without retaining a full dataset."""
+
+    def __init__(self, data: Any, max_items: int) -> None:
+        # The upstream CacheDataset allocates one slot per example and keeps
+        # every processed item for the lifetime of the run. Training over a
+        # large dataset can therefore compete with model weights for unified
+        # memory. An LRU retains the fast path for small/recent datasets while
+        # bounding the number of tokenized examples held by Studio.
+        self._data = data
+        self._max_items = max(0, int(max_items))
+        self._proc_data: OrderedDict[int, Any] = OrderedDict()
+
+    def itemlen(self, index: int) -> int:
+        return len(self._data[index])
+
+    def __getitem__(self, index: int) -> Any:
+        if not self._max_items:
+            return self._process(index)
+
+        try:
+            value = self._proc_data.pop(index)
+        except KeyError:
+            value = self._process(index)
+        self._proc_data[index] = value
+        while len(self._proc_data) > self._max_items:
+            self._proc_data.popitem(last=False)
+        return value
+
+    def __len__(self) -> int:
+        return len(self._data)
+
+    def _process(self, index: int) -> Any:
+        row = self._data[index]
+        processor = getattr(self._data, "process", None)
+        return processor(row) if callable(processor) else row
+
+
+def _dataset_cache_item_limit() -> int:
+    """Return the per-split LRU limit; zero disables processed-row caching."""
+    value = os.environ.get("MLX_LORA_STUDIO_DATASET_CACHE_ITEMS")
+    if value is None:
+        return DEFAULT_DATASET_CACHE_ITEMS
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError):
+        studio_log(
+            "Invalid MLX_LORA_STUDIO_DATASET_CACHE_ITEMS value; "
+            f"using the default of {DEFAULT_DATASET_CACHE_ITEMS}."
+        )
+        return DEFAULT_DATASET_CACHE_ITEMS
 
 
 def _load_dataset_with_system_fallback(args, tokenizer):
@@ -606,6 +796,7 @@ def _base_training_kwargs(args: SimpleNamespace, adapter_file: Path) -> dict[str
         "max_seq_length": args.max_seq_length,
         "grad_checkpoint": args.grad_checkpoint,
         "gradient_accumulation_steps": args.gradient_accumulation_steps,
+        "recurrence_chunk_size": args.recurrence_chunk_size,
     }
 
 
@@ -774,19 +965,7 @@ def run_orpo(
     )
 
 
-def run_grpo(
-    args,
-    model,
-    tokenizer,
-    ref_model,
-    _judge_model,
-    _judge_tokenizer,
-    opt,
-    train_set,
-    valid_set,
-    adapter_file,
-    callback,
-):
+def _reward_functions(args: SimpleNamespace):
     if args.reward_functions_file:
         load_reward_functions_from_file(args.reward_functions_file)
 
@@ -804,6 +983,104 @@ def run_grpo(
                 f"Available reward functions: {list_available_reward_functions()}"
             )
             raise
+    return reward_funcs
+
+
+def _reward_weights(args: SimpleNamespace) -> list[float] | None:
+    if not args.reward_weights:
+        return None
+    return [
+        float(x) for x in str(args.reward_weights).strip("[]").split(",") if x.strip()
+    ]
+
+
+def run_dsla(
+    args,
+    model,
+    _tokenizer,
+    ref_model,
+    _judge_model,
+    _judge_tokenizer,
+    opt,
+    train_set,
+    valid_set,
+    adapter_file,
+    callback,
+):
+    train_dsla(
+        model=model,
+        optimizer=opt,
+        train_dataset=train_set,
+        val_dataset=valid_set,
+        args=DSLATrainingArgs(
+            **_base_training_kwargs(args, adapter_file),
+            loss_type=args.dsla_loss,
+            dpo_cpo_loss_type=args.dpo_cpo_loss_type,
+            beta=args.beta,
+            delta=args.delta,
+            latent_weight=args.latent_weight,
+            latent_margin=args.latent_margin,
+            latent_gamma=args.latent_gamma,
+            latent_variant=args.latent_variant,
+            latent_pooling=args.latent_pooling,
+            latent_layer=args.latent_layer,
+            **_qat_kwargs(args),
+        ),
+        ref_model=ref_model,
+        training_callback=callback,
+    )
+
+
+def run_klpo(
+    args,
+    model,
+    tokenizer,
+    _ref_model,
+    _judge_model,
+    _judge_tokenizer,
+    opt,
+    train_set,
+    valid_set,
+    adapter_file,
+    callback,
+):
+    train_klpo(
+        model=model,
+        tokenizer=tokenizer,
+        optimizer=opt,
+        train_dataset=train_set,
+        val_dataset=valid_set,
+        reward_funcs=_reward_functions(args),
+        args=KLPOTrainingArgs(
+            **_base_training_kwargs(args, adapter_file),
+            beta=args.beta,
+            route=args.klpo_route,
+            kl_estimator=args.klpo_kl_estimator,
+            mc_samples=args.klpo_mc_samples,
+            top_k=args.klpo_top_k,
+            tail_floor=args.klpo_tail_floor,
+            max_completion_length=args.max_completion_length,
+            temperature=args.temperature,
+            reward_weights=_reward_weights(args),
+        ),
+        training_callback=callback,
+    )
+
+
+def run_grpo(
+    args,
+    model,
+    tokenizer,
+    ref_model,
+    _judge_model,
+    _judge_tokenizer,
+    opt,
+    train_set,
+    valid_set,
+    adapter_file,
+    callback,
+):
+    reward_funcs = _reward_functions(args)
 
     train_grpo(
         model=model,
@@ -825,11 +1102,7 @@ def run_grpo(
             top_p=args.top_p,
             top_k=args.top_k,
             min_p=args.min_p,
-            reward_weights=(
-                [float(x) for x in args.reward_weights.strip("[]").split(",")]
-                if args.reward_weights
-                else None
-            ),
+            reward_weights=_reward_weights(args),
             importance_sampling_level=args.importance_sampling_level,
             grpo_loss_type=args.grpo_loss_type,
             **_qat_kwargs(args),
@@ -864,6 +1137,7 @@ def run_online_family(
         "reference_model_path": args.reference_model_path,
         "judge": args.judge,
         "max_completion_length": args.max_completion_length,
+        "micro_batch_size": args.micro_batch_size,
         **_qat_kwargs(args),
     }
     if args.train_mode in {"online_dpo", "xpo", "ppo"}:
@@ -902,10 +1176,12 @@ def run_online_family(
 PIPELINES = {
     "sft": run_sft,
     "dpo": run_dpo,
+    "dsla": run_dsla,
     "ftpo": run_ftpo,
     "cpo": run_cpo,
     "orpo": run_orpo,
     "grpo": run_grpo,
+    "klpo": run_klpo,
     "online_dpo": run_online_family,
     "ppo": run_online_family,
     "rlhf_reinforce": run_online_family,
@@ -913,12 +1189,52 @@ PIPELINES = {
 }
 
 
+def _evaluate_test_split(
+    args,
+    model,
+    tokenizer,
+    reference_model,
+    judge_model,
+    judge_tokenizer,
+    test_set,
+) -> dict[str, float]:
+    """Evaluate the test split and return the parsed metrics.
+
+    Evaluation problems are reported and swallowed on purpose. A run that
+    trained fine must not throw away the adapter it just produced because
+    the optional test pass blew up -- the export step comes after this one.
+    """
+    test_output = TeeCapture()
+    try:
+        with contextlib.redirect_stdout(
+            test_output
+        ), contextlib.redirect_stderr(test_output):
+            evaluate_model(
+                args=args,
+                model=model,
+                tokenizer=tokenizer,
+                reference_model=reference_model,
+                judge_model=judge_model,
+                judge_tokenizer=judge_tokenizer,
+                test_set=test_set,
+            )
+    except Exception as exc:
+        studio_log(f"Test split evaluation failed: {type(exc).__name__}: {exc}")
+        studio_log(
+            "Continuing without test metrics; the adapter will still be saved."
+        )
+        return {}
+    return _test_metrics_from_output(test_output.buffer.getvalue(), args.iters)
+
+
 def run(args: SimpleNamespace) -> None:
     np.random.seed(args.seed)
     mx.random.seed(args.seed)
 
     guard = ResourceGuard()
-    studio_callback = StudioCallback(guard=guard)
+    studio_callback = StudioCallback(
+        guard=guard, stop_on_bad_metric=bool(getattr(args, "stop_on_bad_metric", False))
+    )
     callback: TrainingCallback = studio_callback
     if getattr(args, "wandb", None):
         callback = WandBCallback(
@@ -936,6 +1252,8 @@ def run(args: SimpleNamespace) -> None:
     )
     if guard_line := guard.describe():
         studio_log(guard_line)
+    if studio_callback.stop_on_bad_metric:
+        studio_log("Non-finite metric guard armed.")
     if args.model_family == "vision_language":
         if not args.vlm_model:
             raise ValueError("VLM mode needs an original VLM repo or local folder.")
@@ -953,7 +1271,7 @@ def run(args: SimpleNamespace) -> None:
         guard.check("loading the trainable model")
 
         reference_model = (
-            load_reference_model(args) if args.train_mode in REFERENCE_MODES else None
+            load_reference_model(args) if needs_reference_model(args) else None
         )
         guard.release_caches()
         guard.check("loading the reference model")
@@ -969,11 +1287,21 @@ def run(args: SimpleNamespace) -> None:
         train_raw, valid_raw, test_raw = _load_dataset_with_system_fallback(
             args, tokenizer
         )
-        train_set = CacheDataset(train_raw)
-        valid_set = CacheDataset(valid_raw)
-        test_set = CacheDataset(test_raw)
+        cache_items = _dataset_cache_item_limit()
+        train_set = BoundedCacheDataset(train_raw, cache_items)
+        valid_set = BoundedCacheDataset(valid_raw, cache_items)
+        # Test evaluation walks the split once, so retaining tokenized rows
+        # cannot improve throughput and only increases the training peak.
+        test_set = BoundedCacheDataset(test_raw, 0)
         guard.release_caches()
         args.iters = _iters(args, train_raw)
+        if cache_items and (
+            len(train_raw) > cache_items or len(valid_raw) > cache_items
+        ):
+            studio_log(
+                "Tokenized dataset cache capped at "
+                f"{cache_items} examples per training/validation split."
+            )
         _resolve_lr_schedule(args)
 
         if args.resume_adapter_file:
@@ -1008,26 +1336,22 @@ def run(args: SimpleNamespace) -> None:
                 studio_log("Skipping test split evaluation: no test rows were found.")
             else:
                 studio_log("Evaluating test split")
-                test_output = TeeCapture()
-                with contextlib.redirect_stdout(
-                    test_output
-                ), contextlib.redirect_stderr(test_output):
-                    evaluate_model(
-                        args=args,
-                        model=model,
-                        tokenizer=tokenizer,
-                        reference_model=reference_model,
-                        judge_model=judge_model,
-                        judge_tokenizer=judge_tokenizer,
-                        test_set=test_set,
-                    )
-                test_metrics = _test_metrics_from_output(
-                    test_output.buffer.getvalue(), args.iters
+                test_metrics = _evaluate_test_split(
+                    args=args,
+                    model=model,
+                    tokenizer=tokenizer,
+                    reference_model=reference_model,
+                    judge_model=judge_model,
+                    judge_tokenizer=judge_tokenizer,
+                    test_set=test_set,
                 )
                 if len(test_metrics) > 1:
                     studio_callback.on_test_loss_report(test_metrics)
 
-    mx.clear_cache()
+    # Training and optional test evaluation are complete. Release tokenized
+    # rows and optimizer state before a fused export allocates merged weights.
+    del train_set, valid_set, test_set, opt
+    guard.release_caches()
     del reference_model, judge_model, judge_tokenizer
 
     if args.fuse:

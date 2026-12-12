@@ -46,6 +46,9 @@ def generate(entries, destination=None):
         'Job resumed.':'任务已恢复。', 'Terminal cleared.':'控制台已清空。',
         'Likely fits':'预计可容纳', 'Risky':'可能不足', 'Too large':'超出容量',
         'FULL':'全量微调（FULL）',
+        'Starting':'正在启动', 'Stopping':'正在停止',
+        'Similarity':'相似度（Similarity）', 'Direction':'方向（Direction）', 'Both':'两者（Both）',
+        'Sequence':'序列（Sequence）',
     }
     rules, unique = [], set()
     for row in entries:

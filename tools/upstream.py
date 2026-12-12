@@ -78,7 +78,7 @@ def release_report(release,lock,resolver=resolve_tag):
         return result
     commit=resolver(tag)
     result['latest_official_commit']=commit
-    if tag==lock['tag'] and commit==lock['commit']:
+    if tag==lock['tag'] and commit==lock.get('release_tag_commit',lock['commit']):
         result.update(status='reviewed_version_current',requires_review=False)
     elif tag==lock['tag']:
         result.update(status='reviewed_tag_moved_requires_review',requires_review=True)

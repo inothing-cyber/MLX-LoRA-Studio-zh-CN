@@ -1,11 +1,11 @@
 {
   "Contents/Info.plist": {
     "size": 1023,
-    "sha256": "fde712efbf1242d518fc82b9b226b90cd9e5dd442333fb26203ff3e90e599bf1"
+    "sha256": "b660fe1fc50b82b6efa7e4067913689793f5f39ea2357a98ae115f26037b40d5"
   },
   "Contents/MacOS/MLXLoRAStudio": {
-    "size": 9908784,
-    "sha256": "eab042b0d716ab11d22a0d56350e2ff97e7a288b6315314dfe248fa98aaf9b8a"
+    "size": 11436240,
+    "sha256": "7f40a3cd589bc0d43fa7c008046d13e3b6b289178013f790f46afbde2271c19b"
   },
   "Contents/Resources/AppIcon.png": {
     "size": 2595601,
@@ -16,20 +16,20 @@
     "sha256": "166c0401e3a8529b9f6ee0e013e29316e3f653b114543c0f169fb96a1eb5f86f"
   },
   "Contents/Resources/StudioSupport/Backend/requirements.txt": {
-    "size": 34,
-    "sha256": "c0533ab8362c96101634182c4d79b4b73871eb17b9a37ca092528ca372ac21c6"
+    "size": 35,
+    "sha256": "bc9f10e5da3c322a18ba82229f3f8715c36c410e38b9641d6d9ac6d0dc45a178"
   },
   "Contents/Resources/StudioSupport/Backend/training_runner.py": {
-    "size": 34978,
-    "sha256": "624e9f7b1d7158b86e7daaf0e09939e7e1d34622e83dbb1db92ca3404360e9d3"
+    "size": 46750,
+    "sha256": "00696f24e47c8d72dc858b3d99892736712885011aa3d109666419dce500243f"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/HEAD": {
     "size": 41,
-    "sha256": "fdb6383e086fada249bbe868159d1c2a8394f16caf35508563ce997e4fc2f6d6"
+    "sha256": "2852c674f0d1825d17402f3bba616d9435ba8d4786d48385507b4231196f61a9"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/config": {
-    "size": 259,
-    "sha256": "f0f61e7cb773c8b73a3ee4e9644a2946dceff2bc9c9ae7b6758ebe487a3fc60d"
+    "size": 261,
+    "sha256": "36f587aeaea5b1d71834e380cf0a083a71da82cf75bca22217a658e406935a49"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/description": {
     "size": 73,
@@ -92,40 +92,44 @@
     "sha256": "8d5f2fa83e103cf08b57eaa67521df9194f45cbdbcb37da52ad586097a14d106"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/index": {
-    "size": 4054,
-    "sha256": "1ba142ee77829e16cbebf0b8bf3ec704fea02df61a34bcc047b1183c95c9f9bb"
+    "size": 8652,
+    "sha256": "2f52151703f41cc2cc2699d85f3a1370be605ff7e153eff9a339ae4b865edb97"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/info/exclude": {
     "size": 240,
     "sha256": "6671fe83b7a07c8932ee89164d1f2793b2318058eb8b98dc5c06ee0a5a3b0ec1"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/logs/HEAD": {
-    "size": 246,
-    "sha256": "8195cd459205ea70f1e1f538a680b2ae2fee33eb6739c517a21bd0afd0e00086"
+    "size": 236,
+    "sha256": "87a08c110790cf1e65350f2e41d5781df86317651245453ddc5dcaa7af964b0d"
   },
-  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/objects/pack/pack-e17dc2cd86a9274ba9932267e3006689a986646f.idx": {
-    "size": 2444,
-    "sha256": "7d83ec8fda77baa58a739f1812d2f6041639f3c3ad90ff07f952b278179e9b80"
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/objects/pack/pack-1950ac20308efce5b6754c1d16b27cc5ccfcb0e3.idx": {
+    "size": 3816,
+    "sha256": "189be028a4c6fedb310c39311656476976ac65982d0e7e3de95b9c55ab0664f4"
   },
-  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/objects/pack/pack-e17dc2cd86a9274ba9932267e3006689a986646f.pack": {
-    "size": 2407565,
-    "sha256": "925ebd2c00a7b20df468ff437191b44e976c568f26203c36145bf59864696063"
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/objects/pack/pack-1950ac20308efce5b6754c1d16b27cc5ccfcb0e3.pack": {
+    "size": 2771856,
+    "sha256": "36a5cab144e8bde27276aae50b97c1686e3a90d093993a83a9e278ed30b95e44"
   },
-  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/objects/pack/pack-e17dc2cd86a9274ba9932267e3006689a986646f.rev": {
-    "size": 248,
-    "sha256": "188d5e9f1949bf3644bbcb1db7bc200891bcc00618965ce510623f01f8576dcf"
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/objects/pack/pack-1950ac20308efce5b6754c1d16b27cc5ccfcb0e3.rev": {
+    "size": 444,
+    "sha256": "5d2835b3b23df81712cb00e7fc415ae6fbde7b4891b0c1449fcceb2199bd3cbd"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/packed-refs": {
-    "size": 104,
-    "sha256": "18586b3518eb35b36605e15570240651fd30f141fe5e970da35cce446d8be382"
+    "size": 105,
+    "sha256": "904a5551e02dee769f75081da80526ea0d4d16847259af9495479fa41557e18d"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.git/shallow": {
     "size": 41,
-    "sha256": "fdb6383e086fada249bbe868159d1c2a8394f16caf35508563ce997e4fc2f6d6"
+    "sha256": "2852c674f0d1825d17402f3bba616d9435ba8d4786d48385507b4231196f61a9"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.github/workflows/pages.yml": {
+    "size": 786,
+    "sha256": "78adadeb64bb6293a59ff8cdcaf6fb9a4d4b59c00501f6e49f4eb2e9ea73ac3f"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.github/workflows/python-publish.yml": {
-    "size": 1235,
-    "sha256": "dd02ac54aa022dbb0f5f5c0864013880b2a0d0c1b610b5596a9360165a6f9284"
+    "size": 1236,
+    "sha256": "be24c7d4d95d6d0480b940d346d237f3ebbdf0e0f0c188aa125848f1573eb281"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/.gitignore": {
     "size": 2037,
@@ -135,17 +139,53 @@
     "size": 238,
     "sha256": "cdf44fd4436da427baa7498e390335ed945b2e8421da38a34d436b876fb56806"
   },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/CODE_OF_CONDUCT.md": {
+    "size": 5202,
+    "sha256": "88504558eb3470566208af69870487d373e6687575e8c9b9863f517f16309d81"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/CONTRIBUTING.md": {
+    "size": 1312,
+    "sha256": "60bd406c902c1921b55f7a3020f5f2ff1b52974c02ab173067b6e7d581173f2b"
+  },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/LICENSE": {
     "size": 11357,
     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/MANIFEST.in": {
-    "size": 109,
-    "sha256": "9b0f1f87b3831ea40483b85b53b4c3125d582e86e67cb7418e2f2a594f409260"
+    "size": 126,
+    "sha256": "222f4380022664e27e9ea4322bbe70875ce7764f6ecda3e7d2ec043033190643"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/README.md": {
-    "size": 36118,
-    "sha256": "493f02045ad5df1eef5a5f5b032467b19f7a5c7e63b0c015bdf2e1234bfe1c17"
+    "size": 47886,
+    "sha256": "7911a45fe7f5251d9bcfcf2b3dce4800fb864782361f50dfff363e1a37713446"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/docs/assets/mlx_lm_lora_dark.webp": {
+    "size": 47166,
+    "sha256": "52507eb9ff2861e334e1ee8ef297ca316d91a16a4bf13f4d3fad3d8bef8c53e1"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/docs/assets/mlx_lm_lora_light.webp": {
+    "size": 46870,
+    "sha256": "1faa56f6f7a7c3f2fa28a063fd7ee18816bed22f34edcb82f732fcbcb1b21c4c"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/docs/assets/mlx_lm_lora_transparent.webp": {
+    "size": 6300,
+    "sha256": "69bde87cc51eb7e9b0a4875f6edd0cc11723c5443d2850901098c980904aab6a"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/docs/index.html": {
+    "size": 28764,
+    "sha256": "cb3eb8925f0895847c6b972f9449153a35d798bf05f0d6279ea2e5d6150c40ee"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/docs/mlx-lm-lora-algorithms-python-api.pdf": {
+    "size": 156798,
+    "sha256": "361f11b4eb01cbd6e3c4aac477302a1da19dc716442db3d050bf69f47c8d7417"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/docs/script.js": {
+    "size": 5618,
+    "sha256": "f4b939e00d13d006eed1a039337ebba06b20dc8edeeab96d6c0cec92868bc89d"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/docs/styles.css": {
+    "size": 22209,
+    "sha256": "b29dad23bcb2f8074c453c977d40f457c499f9289c07673bdaa426abf82ff341"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/logos/cc.webp": {
     "size": 10474,
@@ -172,88 +212,116 @@
     "sha256": "682fe8feca194625537fede874be8aba16ee7613183a26d98e582ba74d0f4e00"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/_version.py": {
-    "size": 22,
-    "sha256": "124c53c528542def43ecab5907f8880843b5dc8cb39680317d88171c6c293214"
+    "size": 23,
+    "sha256": "518688a027be7e243d9d4fdadcdf63bf677f8492731412e6c2725f47debc2225"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/chat_template.py": {
+    "size": 737,
+    "sha256": "e94403d62dd49512df336cdaf334ce6d3bf1720afff5df19b4e3a71d941b2ad5"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/mcp_server.py": {
+    "size": 33781,
+    "sha256": "247d22c9784385379bec9d0326546db552a66deba543a9bf24caeb4e23960f12"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/py.typed": {
     "size": 1,
     "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/recurrent_patch.py": {
-    "size": 9111,
-    "sha256": "f5f6a915d6d1133f2113f4cd8731fd77e9257b20ff0a82ac75edd12e6056221a"
+    "size": 9330,
+    "sha256": "9095741e9c2cf119b1d5724ee709c1b87c2568dd5ed37bf0c8232538958fb595"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/ssm_patch.py": {
     "size": 1369,
     "sha256": "c4a31083b4bc122ca6e981768b4bdfaaf69c16a2edaa83de25ea7898e73b9c7c"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/train.py": {
-    "size": 45197,
-    "sha256": "977d515e8d1fcd065b293499e4461b3cfb6192837514e2b78e513f5f365ae391"
+    "size": 54277,
+    "sha256": "c07f11d661a7220e6e9e390b0d620ef3f14551e7a2756b1ce52be08d04c24e58"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/train_judge.py": {
-    "size": 13427,
-    "sha256": "47f56ad1d171428caca762dc74ad56b291396cc6a3e4a06108dc6db67be9c02e"
+    "size": 13758,
+    "sha256": "5a8d3d4f1db0b41be22386fec663fc915eb0a15261365abf7437c6d486afa245"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/__init__.py": {
     "size": 0,
     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/cpo_trainer.py": {
-    "size": 20942,
-    "sha256": "411ef35bf210a1c41f1bdc3835d20191ccfa76a1488a7fed0deaf191316081f0"
+    "size": 21161,
+    "sha256": "e66f1e69caf6438c9315e91798da4493b6d36c7f6f45ae7847faf4d4d0f3f8e2"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/datasets.py": {
-    "size": 25557,
-    "sha256": "7a5e6e9a4f0fbf0315ee38029e6ba0b559be850b58de7e7730c4a721ccbfecc1"
+    "size": 29259,
+    "sha256": "d1c0efd829162cb182d8f5cd56544c41c1cbf3598945ffdc82c768121dd54a28"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/dpo_trainer.py": {
-    "size": 24537,
-    "sha256": "7d343fdc1d122f2f08cf8b49bcdca65d392ccc8f5b852069543bdcf7cf351be6"
+    "size": 24756,
+    "sha256": "83ac536ac890b56fab3395b443daf78623a272cb97b6c980c68dfb5f3cf1d967"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/dsla_trainer.py": {
+    "size": 30487,
+    "sha256": "797e6f269ff49d54bb7ec36000b4393e2b4e4231afd4679eba8323730e9f8875"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/fast_vjp.py": {
+    "size": 4476,
+    "sha256": "fb45eb7da1fc111b9ab44911b8001b272f9083ff5fd8cd0311a2fb0dc26ce85d"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/ftpo_trainer.py": {
-    "size": 11451,
-    "sha256": "297b8cc33da486838446ea5a632d10429ce8b59dd173957ed1fa8cb76150f51f"
+    "size": 11492,
+    "sha256": "e2bfc0229862dd8edc73050fcb06c7b2030347601528663fb48b849db29866d0"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/grpo_reward_functions.py": {
-    "size": 5308,
-    "sha256": "a27ec40a54d58a68f7a0fed8651bc501bdd9a2f03e77764d412cd439a8198b30"
+    "size": 5307,
+    "sha256": "d4e9b7a2840382d49bb7b2c1925f550faad051d15c1c63b5261cff4eb9196695"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/grpo_trainer.py": {
-    "size": 40580,
-    "sha256": "811e96448afd1a3575ff8af0870979d62902ef719069b6fb2eb972c39121e82c"
+    "size": 44604,
+    "sha256": "e8eae5de0fb7f542fc433db721914adc9dda45ab745ed3b894a4497c2c0919b8"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/judge.py": {
     "size": 11550,
     "sha256": "832ad85435d748b4a0bf5dbc6ae9579875ee5e30ef9006b8ab4d2ded1695c324"
   },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/klpo_trainer.py": {
+    "size": 41649,
+    "sha256": "3205dfcf18ff2c5187b219ba5a603a0fea23c7f6e193fd809907366f606bf948"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/long_context.py": {
+    "size": 756,
+    "sha256": "cfe465106900754b520dc1123de2a95325c384aaf1dc8526d84ae1ef557c443b"
+  },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/online_dpo_trainer.py": {
-    "size": 25054,
-    "sha256": "5ed1580ff7ed83cf6ca215cc5f88a3c5b7da04f29dcf5101e46d35a04b29a98e"
+    "size": 28824,
+    "sha256": "8a96b5d09c2120303e3c16181a770330831389364c0d4df928146b700c1a5cc1"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/online_rl_utils.py": {
+    "size": 1465,
+    "sha256": "5ad1f43883ca2e1b5feaf476fd233a51d250f3688e9056e1f52cc6ad63afa033"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/orpo_trainer.py": {
-    "size": 23253,
-    "sha256": "a373ca9d84712aa8defeab00d6dc79128234d660f4bdd68c733725efcea21a1d"
+    "size": 23549,
+    "sha256": "6aca8d66e473b21f97aaf02c9b78ba38576df1097c5804690052cd0696799a8e"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/ppo_trainer.py": {
-    "size": 23519,
-    "sha256": "4b36d7e7818dc73db233f904749f5d2daef0e915cab9e848a9430e2987e0fa58"
+    "size": 19834,
+    "sha256": "707c5cc6ad2e37d31167271184fdd630dea127f7083697553cd23c8c236f456d"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/rlhf_reinforce_trainer.py": {
-    "size": 16609,
-    "sha256": "081586cf4c104ba6b0b065a92eb7d651738e4c540db05f6d28144cc92ff6d9cf"
+    "size": 19484,
+    "sha256": "5b8938966f1e482aa19edc114d703ab2eeb89b13705d079bbf163399c990ca37"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/sft_trainer.py": {
-    "size": 22943,
-    "sha256": "4f5f04d99ddb03b3b4a46365998e36467411c67525fd5baad6fddef19b45b85c"
+    "size": 23470,
+    "sha256": "e03d2c0ce438ee632437b934905dfec5cd399d4c360cb4e6c4ae39c4379bd34a"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/trainer/xpo_trainer.py": {
-    "size": 24696,
-    "sha256": "34af7324548132818ab9548db469154791e5036357c9389180a24c0546621faa"
+    "size": 20919,
+    "sha256": "6481344ede21a5bed359e682586804b4bf7eba8d18a3d139bf010f3b57f54bea"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/utils.py": {
-    "size": 16104,
-    "sha256": "262485b6f6c87557084823328a042d52e439935cda37c50e34dee4d4c3378206"
+    "size": 16364,
+    "sha256": "1d134504505c5ed7b26ee8c8bd43ba77965bfe4161d984d8e10d8b087c39a307"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/mlx_lm_lora/visuals.py": {
     "size": 4842,
@@ -261,34 +329,142 @@
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/requirements.txt": {
     "size": 91,
-    "sha256": "2a6ef64d49da2f2957ca0156514f71465b126c413133d70abbc914149e99e3a3"
+    "sha256": "a7f38983299c31ac5419afef9c68ee7f01d5da3c78db4e08ed968f3e7020aba9"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/setup.py": {
-    "size": 959,
-    "sha256": "c602d9e1829b5908ebbadd68b3d533ba413d1d105d673c5b78520f0071a20501"
+    "size": 1134,
+    "sha256": "475f004d62518a83273b673fb1877234e736171a027057751cab036408258b08"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/SKILL.md": {
+    "size": 6611,
+    "sha256": "99177a8fd7e5e85b4ce26c0ede59c097fa23c9ab1107440f9bc5e61635b63c8e"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/config.md": {
+    "size": 4930,
+    "sha256": "f0f6d35ae75f2f2469d4f123b0d7f0695a16ec14b87703eda870e449e932e763"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/cpo.md": {
+    "size": 1437,
+    "sha256": "6486a29b5bc0088a2a44665446e2ccc013168cf50d754e3a382212a7461dcff7"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/dpo.md": {
+    "size": 1615,
+    "sha256": "1a5bf3db05239e9fe5b7a787e18cb311af8ffa76211691000ee660e1d62ac275"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/dsla.md": {
+    "size": 2087,
+    "sha256": "e199f4dffbbc6a2612b6e56451ab7097dae44bf85c40bbf919a4ae9a3c20c364"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/ftpo.md": {
+    "size": 1693,
+    "sha256": "0c34d063a891bc1e53e1b036b618168bd16dc04159f9c4253bfaf99862d8c44f"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/grpo.md": {
+    "size": 2061,
+    "sha256": "eec182d9213fabb175a9c5be35c71a71c76574a24dd02e5feb30a24481bbe3fd"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/grpo_variants.md": {
+    "size": 2084,
+    "sha256": "7fa0179352f9651744d3ed3873d3169fdfec95a1631479533363135fbdaef3ca"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/klpo.md": {
+    "size": 2136,
+    "sha256": "ec72a2c41675b0e77fe04e63bd5c98ce914a7489908540667e7edf910eb3d54f"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/memory-efficiency.md": {
+    "size": 4982,
+    "sha256": "64ac7155d5f3a44270a11842e4bd9cb7a9011eb8f958213c1af02d4f544c0e69"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/multi-tenant.md": {
+    "size": 2082,
+    "sha256": "e0b3f9fbdc3c6b4a6de71e56e442684a076960d0ffd0f1b092f8881cbdc62386"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/online_dpo.md": {
+    "size": 1766,
+    "sha256": "793bd9eb4b7966e8bfd7b2db815a21f03fb18b7c446ffbd57b57ce8c2f849c8b"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/orpo.md": {
+    "size": 1487,
+    "sha256": "0216252b784c303a68f65db95917ce4db1c49ce5b68da6a3cb67e9f0950abf2a"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/ppo.md": {
+    "size": 1917,
+    "sha256": "95e93b325196c44b9b8e68aa2956d0ca674b17db1deed2c3b288203f505e3b2c"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/preference_optimization.md": {
+    "size": 1474,
+    "sha256": "1cd5e6e7241182e692d22a74fad8e399b227f1fff629f13ccab0ba1b3549e93a"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/quantization.md": {
+    "size": 1785,
+    "sha256": "c9546eeeccac80068d465e0cc5d99ac2af393260eff14ac41b2b4e2fe7caf808"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/reinforcement_learning.md": {
+    "size": 1792,
+    "sha256": "e4a756a22932ce7c5c405f7aa8903c7171125cec34fd9f3b258c326b5c18aa50"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/rlhf_reinforce.md": {
+    "size": 1767,
+    "sha256": "5033633dcebe8995c1eeb30170c1a287b683f94d60b68644401b1c751acc87ef"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/sft.md": {
+    "size": 2379,
+    "sha256": "6a841d84d2119311ca044a4d952f9e125aaa93e7068678867c53b1275a6ab16b"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/skills/mlx-lm-lora/references/xpo.md": {
+    "size": 2059,
+    "sha256": "dba6550caa069129a339108a27f1d517435b5daf5dc6050091919486cd3e2fd1"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_chat_template.py": {
+    "size": 3652,
+    "sha256": "0aa396afff4244db3c575e4bbd048f15f7271da744a20f9bb4f19ca8c770d54c"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_datasets.py": {
     "size": 8117,
     "sha256": "211851455e17aafb4de75e673b9ff43422c90b0fbe283a2301e60614b0fa6558"
   },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_dsla.py": {
+    "size": 25158,
+    "sha256": "65eea2d6556661746d429e7cc8a86937e687ad4342908db21a452a6dbedd4005"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_evaluate_sft.py": {
+    "size": 2230,
+    "sha256": "d4f12699c1b5366e4e00b70db2c860ef4be462f22bd68239f9c20e1e0180b9cc"
+  },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_grpo_importance_sampling.py": {
     "size": 1017,
     "sha256": "5364eba97491e13d228cb85d719d1f344af7e3e153b6777912f5c18c778ed600"
   },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_grpo_numerics.py": {
+    "size": 22688,
+    "sha256": "ad28086073d591c009a701c568ccccb77077450c9bf5ca2825390d6bd1eaccb1"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_klpo_numerics.py": {
+    "size": 6739,
+    "sha256": "f3505ea3c04a2c83faca7db4f9fdcc98ec032b206a3b9794452f741a96394b72"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_mcp_server.py": {
+    "size": 21253,
+    "sha256": "0408e8d031d7bb07ace5550c41de3ae3954d0d8627d3291f44fcf0c3d62e8456"
+  },
+  "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_preference_masking.py": {
+    "size": 4578,
+    "sha256": "9592d14c025fcb5c5acb402e79c446a0309f7cf0363b13ec174676a7b1e19e53"
+  },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_reward_functions.py": {
-    "size": 4222,
-    "sha256": "2e7994d94fec48f0617664170606aa94f2c73d3aa6b0f95ab119a5d1ed6f5326"
+    "size": 5153,
+    "sha256": "cbe797cce84117f0b29a2483d18c924f135806fcbaaf66eb1062bb89304a40ec"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_training_algorithms.py": {
-    "size": 18045,
-    "sha256": "0a9921e512b418518c49d5aed6c74ec22adb30250b751d243fd43529a3f5112f"
+    "size": 23053,
+    "sha256": "15710d4cb2d9f7ec13b31adefa1b2ff5c0ca781adf407a6c7d6f8007a63f773c"
   },
   "Contents/Resources/StudioSupport/vendor/mlx-lm-lora/tests/test_utils.py": {
     "size": 1318,
     "sha256": "924255274d2a750956893c19101195b0fd14f7975df8d42cbfc49f94d23a923d"
   },
   "Contents/_CodeSignature/CodeResources": {
-    "size": 24826,
-    "sha256": "8da760942deddcb25d55c87fd113375dab64ab4db7af24f4a1c2809474292d40"
+    "size": 41420,
+    "sha256": "62eb42499400540a383ee6117c00c9b8816d65de409dba2917cc6d05ff5e32d9"
   }
 }

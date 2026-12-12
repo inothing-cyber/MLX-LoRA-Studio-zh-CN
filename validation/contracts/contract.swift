@@ -21,6 +21,40 @@ import Foundation
                 }
             }
         }
+        for objective in DSLALossType.allCases {
+            for pooling in DSLALatentPooling.allCases {
+                for variant in DSLALatentVariant.allCases {
+                    var config = TrainingConfig()
+                    config.trainMode = .dsla
+                    config.dslaLoss = objective
+                    config.latentPooling = pooling
+                    config.latentVariant = variant
+                    config.latentLayer = "middle"
+                    config.latentWeight = 0.35
+                    config.latentMargin = 0.08
+                    config.latentGamma = 12
+                    config.recurrenceChunkSize = 32
+                    try add("dsla/\(objective.rawValue)/\(pooling.rawValue)/\(variant.rawValue)", config.runSpecData())
+                }
+            }
+        }
+        for route in KLPORoute.allCases {
+            for estimator in KLPOKLEstimator.allCases {
+                var config = TrainingConfig()
+                config.trainMode = .klpo
+                config.klpoRoute = route
+                config.klpoKLEstimator = estimator
+                config.klpoMCSamples = 16
+                config.klpoTopK = 64
+                config.klpoTailFloor = 0.00001
+                config.stopOnBadMetric = false
+                try add("klpo/\(route.rawValue)/\(estimator.rawValue)", config.runSpecData())
+            }
+        }
+        var online = TrainingConfig()
+        online.trainMode = .onlineDPO
+        online.microBatchSize = 3
+        try add("judge/micro-batch", online.runSpecData())
         for optimizer in OptimizerKind.allCases {
             var config=TrainingConfig();config.optimizer=optimizer
             try add("optimizer/\(optimizer.rawValue)",config.runSpecData())

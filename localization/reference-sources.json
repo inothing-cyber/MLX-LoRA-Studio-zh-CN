@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "checked_on": "2026-10-21",
+  "checked_on": "2026-12-12",
   "checked_scope": "一手页面的标题、作者、首发年、摘要或官方章节与引用用途核对；不代表所有指南公式与后端实现已逐行证明等价。",
   "papers": [
     {
@@ -164,6 +164,15 @@
       "title": "Quantization and Training of Neural Networks for Efficient Integer-Arithmetic-Only Inference",
       "url": "https://arxiv.org/abs/1712.05877",
       "role": "为量化和训练过程的关系提供基础术语；此文不能当作本机所有 QAT hook 的逐行实现说明。"
+    },
+    {
+      "id": "P19",
+      "topic": "KLPO",
+      "authors": "Yifan Zhang",
+      "first_year": 2026,
+      "title": "On KL-Regularized Policy Optimization",
+      "url": "https://arxiv.org/abs/2610.08963",
+      "role": "官方指南所引论文。用于核对 sampler、KL 正则和 token / sequence 回归等背景。字段、默认值和执行细节以本版训练器为准。"
     }
   ],
   "documents": [
@@ -219,7 +228,7 @@
       "first_year": null,
       "title": "mlx-lm-lora official repository",
       "url": "https://github.com/Goekdeniz-Guelmez/mlx-lm-lora",
-      "role": "本版已核对内置训练器 3.1.2；链接为官方入口，不能把当前 HEAD 视作本版逐行实现。精确分发内容见本仓库原版应用清单。"
+      "role": "本版已核对内置训练器 5.10.2；链接为官方入口，不能把当前 HEAD 视作本版逐行实现。精确分发内容见本仓库原版应用清单。"
     },
     {
       "id": "D07",
@@ -247,6 +256,24 @@
       "title": "OCP Microscaling Formats (MX) Specification, Version 1.0",
       "url": "https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf",
       "role": "见 5.2–5.4 节（10–14 页），核对具体 MX 格式、block size 与 E8M0 scale；不能把 MXFP4 等同于普通对称整数 4-bit。"
+    },
+    {
+      "id": "D10",
+      "topic": "DSLA 官方指南",
+      "authors": "MLX LoRA Studio",
+      "first_year": 2026,
+      "title": "DSLA",
+      "url": "https://github.com/Goekdeniz-Guelmez/MLX-LoRA-Studio/blob/ed9af61a4cd67fd587209f064dcdd404440b344f/docs/DSLA.md",
+      "role": "上游将 DSLA 记为项目实现，指南未列独立论文。以官方指南和内置训练器为依据。"
+    },
+    {
+      "id": "D11",
+      "topic": "KLPO 官方指南",
+      "authors": "MLX LoRA Studio",
+      "first_year": 2026,
+      "title": "KLPO",
+      "url": "https://github.com/Goekdeniz-Guelmez/MLX-LoRA-Studio/blob/ed9af61a4cd67fd587209f064dcdd404440b344f/docs/KLPO.md",
+      "role": "官方指南及内置训练器提供数据格式、参数和用法依据。"
     }
   ]
 }

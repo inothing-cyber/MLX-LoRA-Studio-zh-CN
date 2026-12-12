@@ -2,7 +2,7 @@
 
 [译文来源说明](TRANSLATION_SOURCES.md) · [逐条来源索引](translation_sources/README.md)
 
-核对日期：2026-10-21。一手页面的标题、作者、首发年、摘要或官方章节与引用用途核对；不代表所有指南公式与后端实现已逐行证明等价。
+核对日期：2026-12-12。一手页面的标题、作者、首发年、摘要或官方章节与引用用途核对；不代表所有指南公式与后端实现已逐行证明等价。
 
 本页记录本次中文解释的术语核对依据。中文表述由本项目 AI 辅助翻译、整理，维护账号 inothing-cyber；引用不表示原作者提供中文译文或为本项目背书。不收录论文全文。
 
@@ -154,6 +154,14 @@ Jacob 等，2017。[Quantization and Training of Neural Networks for Efficient I
 
 为量化和训练过程的关系提供基础术语；此文不能当作本机所有 QAT hook 的逐行实现说明。
 
+<a id="p19"></a>
+
+### P19 · KLPO
+
+Yifan Zhang，2026。[On KL-Regularized Policy Optimization](https://arxiv.org/abs/2610.08963)。
+
+官方指南所引论文。用于核对 sampler、KL 正则和 token / sequence 回归等背景。字段、默认值和执行细节以本版训练器为准。
+
 ## 官方文档、作者说明与格式规范
 
 <a id="d01"></a>
@@ -202,7 +210,7 @@ ml-explore，持续维护资料，版本以页面为准。[MLX-LM official repos
 
 Gökdeniz Gülmez，持续维护资料，版本以页面为准。[mlx-lm-lora official repository](https://github.com/Goekdeniz-Guelmez/mlx-lm-lora)。
 
-本版已核对内置训练器 3.1.2；链接为官方入口，不能把当前 HEAD 视作本版逐行实现。精确分发内容见本仓库原版应用清单。
+本版已核对内置训练器 5.10.2；链接为官方入口，不能把当前 HEAD 视作本版逐行实现。精确分发内容见本仓库原版应用清单。
 
 <a id="d07"></a>
 
@@ -227,6 +235,22 @@ Apple，2025。[Code-along: Explore localization with Xcode](https://developer.a
 Open Compute Project，2023。[OCP Microscaling Formats (MX) Specification, Version 1.0](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf)。
 
 见 5.2–5.4 节（10–14 页），核对具体 MX 格式、block size 与 E8M0 scale；不能把 MXFP4 等同于普通对称整数 4-bit。
+
+<a id="d10"></a>
+
+### D10 · DSLA 官方指南
+
+MLX LoRA Studio，2026。[DSLA](https://github.com/Goekdeniz-Guelmez/MLX-LoRA-Studio/blob/ed9af61a4cd67fd587209f064dcdd404440b344f/docs/DSLA.md)。
+
+上游将 DSLA 记为项目实现，指南未列独立论文。以官方指南和内置训练器为依据。
+
+<a id="d11"></a>
+
+### D11 · KLPO 官方指南
+
+MLX LoRA Studio，2026。[KLPO](https://github.com/Goekdeniz-Guelmez/MLX-LoRA-Studio/blob/ed9af61a4cd67fd587209f064dcdd404440b344f/docs/KLPO.md)。
+
+官方指南及内置训练器提供数据格式、参数和用法依据。
 
 ## 引用范围
 

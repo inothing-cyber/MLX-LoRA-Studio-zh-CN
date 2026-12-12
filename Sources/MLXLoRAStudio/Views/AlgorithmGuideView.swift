@@ -46,7 +46,7 @@ struct AlgorithmGuideView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("如何阅读本页")
                 .font(.headline)
-            Text("本页原版指南以 mlx-lm-lora 3.0.0 为背景，介绍十种训练算法，分为三类：**监督学习（supervised）**（SFT）、**偏好学习（preference）**（DPO、FTPO、CPO、ORPO）与 **强化学习／在线（reinforcement / online）**（GRPO、Online DPO、XPO、RLHF-REINFORCE、PPO）。点击下方 **训练循环** 中的卡片，可打开对应的完整说明文章。当前应用内置的后端版本请以设置页为准。")
+            Text("mlx-lm-lora 5.10.2 提供十二种训练算法，分为三类：**监督学习（supervised）**（SFT）、**偏好学习（preference）**（DPO、DSLA、FTPO、CPO、ORPO）和 **强化学习／在线（reinforcement / online）**（GRPO、KLPO、Online DPO、XPO、RLHF-REINFORCE、PPO）。点击**训练循环**中的卡片可打开完整说明。")
                 .fixedSize(horizontal: false, vertical: true)
             Text("**基础知识**涵盖不依赖于具体 loss 选择的四个部分：决定哪些 tensor 可训练的 **adaptation method**（LoRA / DoRA / full）；将 gradients 转换为更新的 **optimizer**（Adam、AdamW、Muon）；base model 的 **load-time quantisation**（4 / 6 / 8 / MXFP4 bit）；以及通过模拟 quantised forward pass，使训练后的 adapter 适应部署量化的 **Quantization-Aware Training**。")
                 .fixedSize(horizontal: false, vertical: true)
@@ -122,6 +122,8 @@ struct AlgorithmGuideView: View {
             HStack(spacing: 6) {
                 if mode.needsReference {
                     InfoPill(text: "Reference", symbol: "person.2")
+                } else if mode == .dsla {
+                    InfoPill(text: "参考模型（Reference，DPO）", symbol: "person.2")
                 }
                 if mode.needsJudge {
                     InfoPill(text: "Judge", symbol: "scales")
@@ -269,6 +271,10 @@ private struct AlgorithmArticle: View {
             """
             **Direct Preference Optimisation (Rafailov et al., 2023)** 直接使用同一 prompt 的人类偏好对 `(chosen, rejected)` 训练 model。无需 reward model 或 sampling loop，而是通过 closed-form loss 提高 policy 对 chosen completion 的 log-probability、降低对 rejected completion 的 log-probability，并利用冻结的 **reference model** 进行 regularisation，限制 policy 漂移。\n\nReference 通常是起始 base model。加载其他 model（例如 instruction-tuned SFT checkpoint）会改变 implicit reward baseline，是调整最终行为的常用方式。
             """
+        case .dsla:
+            """
+            **DSLA (Directional and Similarity-aware Latent Alignment)** 保留标准偏好目标（通过 `dsla_loss` 选择 DPO、ORPO 或 CPO），并对模型的**隐藏状态**施加正则约束。它将每对 chosen 和 rejected 回答的表示分别池化，让 chosen 表示更接近 prompt（*similarity* 项），并沿着当前 batch 中 chosen 减去 rejected 的共同方向对齐（*direction* 项）。\n\nDSLA-DPO 会加载冻结的 reference model；DSLA-ORPO 和 DSLA-CPO 无需 reference model。数据行与 DPO 相同，使用 `prompt`、`chosen` 和 `rejected`。
+            """
         case .ftpo:
             """
             **Final Token Preference Optimisation (FTPO)** 使用 Antidoom 示例修复 reasoning doom loops。它不对整段回答进行优化，而是比较指定 context 后 policy 与冻结 reference 的 next-token distribution，提高多个可接受 next tokens 的 probability，并抑制 rejected token。\n\n两个 MSE regularizer 分别限制 target 和 non-target logits 的非预期漂移，因此 FTPO 适合定向修复，而非通用的 preference-tuning。
@@ -284,6 +290,10 @@ private struct AlgorithmArticle: View {
         case .grpo:
             """
             **GRPO (DeepSeekMath, 2024)** 是不需要 learned reward model 的 RL loop。对于每个 prompt，它从当前 policy 采样 `group_size` 个 completions，通过一个或多个用户提供的 **reward functions**（格式检查、准确性检查、int-format 等）评分，并计算 group-relative advantage：`A_i = (r_i − mean(r)) / (std(r) + ε)`。随后在 token 级别应用 PPO-style clipped objective。\n\n相对于 reference model 的 KL 项是可选的；如果 policy 开始向 reward 未惩罚的方向漂移，建议启用。
+            """
+        case .klpo:
+            """
+            **KLPO (KL-Regularized Policy Optimization)** 是用于可验证 reward 的无 critic 强化学习循环。每个 prompt 采样**一个**完整回答，使用与 GRPO 相同的 reward functions 评分。它将 policy 回归到由 reward 调整的目标，并从采样过程得到的信息估计相对于采样 policy 的 KL。\n\nKLPO 不做分组归一化或 PPO 概率比裁剪，也不使用 reference model。每个 prompt 的采样开销较低。`klpo_route` 选择 token 或 sequence 级回归，`klpo_kl_estimator` 选择条件 KL 的估计方法。
             """
         case .onlineDPO:
             """
@@ -314,6 +324,10 @@ private struct AlgorithmArticle: View {
             """
             • DPO 由 KL-constrained RL objective 的 closed-form solution 推导而来，其 loss 在数学上对应使用 learned reward model 的 RLHF，但无需显式训练 reward model。\n• Implicit reward 为 `β · log(π_θ(chosen) / π_ref(chosen)) − β · log(π_θ(rejected) / π_ref(rejected))`。较大的 `β` 使 loss 更激进，较小的值更温和。\n• `loss_type = "sigmoid"` 是原始 DPO；`hinge` 是 margin-style loss；`ipo` 向固定目标 regularise，对噪声更稳健；`dpop` 添加由 `delta` 缩放的显式 reference-drift penalty。
             """
+        case .dsla:
+            """
+            • 偏好项决定*哪个*回答更好，latent 项约束模型*如何*表示较好的回答。\n• Similarity：使用余弦相似度比较池化后的 chosen 和 rejected 表示与 prompt 表示，前者应至少高出 `latent_margin`。\n• Direction：让每个样本对中 chosen 减去 rejected 的向量与 batch 的平均方向一致。\n• `latent_weight` 平衡两部分的权重，`latent_gamma` 控制软间隔过渡的锐度。
+            """
         case .ftpo:
             """
             • 每行提供应用了完整 chat template 的 context、一个 rejected continuation，以及一个或多个可接受 continuation。\n• FTPO 仅更新 next-token distribution，因而能针对 reasoning loop 开始的具体分支。\n• 冻结的 reference 和 MSE 项可限制无关 vocabulary logits 漂移。
@@ -329,6 +343,10 @@ private struct AlgorithmArticle: View {
         case .grpo:
             """
             • Reward 由你提供的 functions 决定，例如字符串匹配准确率、integer/格式检查、XML-tag 计数。默认集合是 `r1_*` 系列（DeepSeek-R1 风格的 format + accuracy rewards）。\n• Advantages 按每个 prompt group 计算，因此 reward functions 的绝对 scale 不重要，重要的是同一 group 内的*相对*次序。这使 GRPO 不易受 reward function 数值大小影响。\n• Importance sampling 可选择让 PPO ratio 采用 per-token 数值（默认 `token`），或对整个 sequence 求平均（`sequence`；GSPO 论文认为其更稳定）。\n• KL 为可选项。设置 `beta = 0.0` 可将其关闭，此时 trainer 仅为日志记录使用 Schulman-style unbiased estimator。
+            """
+        case .klpo:
+            """
+            • 每个采样 token 的目标为 `R − β · (log π_θ − log π_sampler)`。较高的 reward 提高目标值，偏离采样 policy 会受到惩罚。\n• KLPO 每个 prompt 只需要一个 completion，相比组大小为 4–8 的 GRPO，每个 step 的生成时间较短。\n• KL 估计器决定精度与开销。`mc` 额外采样，`topk` 使用采样分布的头部和汇总尾部，`full` 使用完整 vocabulary，`binary` 开销最低。
             """
         case .onlineDPO:
             """
@@ -379,6 +397,16 @@ private struct AlgorithmArticle: View {
                     "**ℒ**₍DPO₎   =  − log σ( β · logits )                                                  (sigmoid)\n=  max( 0,  1 − β · logits )                                                (hinge)\n=  ( logits − 1 ⁄ (2β) )²                                                  (ipo)\n=  − log σ( β · logits )  +  δ · max( 0,  log π_ref(*y*₍c₎|*x*) − log π_θ(*y*₍c₎|*x*) )    (dpop)",
                 ]
             )
+        case .dsla:
+            return (
+                prose: "`h` 是池化后的隐藏状态，池化由 `latent_pooling` 指定，层由 `latent_layer` 指定。`p` 是 prompt 的平均表示。`variant = both` 对两项 latent loss 取平均。",
+                equations: [
+                    "m_sim  =  cos( p, h₍c₎ )  −  cos( p, h₍r₎ )",
+                    "ℒ_sim  =  log( 1 + exp( γ · ( margin − m_sim ) ) )",
+                    "d  =  normalize( mean_batch( h₍c₎ − h₍r₎ ) ),      ℒ_dir  =  − log σ( γ · cos( h₍c₎ − h₍r₎, d ) )",
+                    "**ℒ**₍DSLA₎   =  **ℒ**₍pref₎ (DPO | ORPO | CPO)  +  λ_latent · ℒ_latent",
+                ]
+            )
         case .ftpo:
             return (
                 prose: "FTPO 将 chosen 与 rejected 的 next-token logits 上的 clipped preference loss，与相对于冻结 reference distribution 的 MSE penalties 结合。",
@@ -413,6 +441,14 @@ private struct AlgorithmArticle: View {
                     "**ℒ**₍clip₎    =  − min( ratio · *A*,  clip( ratio,  1−ε_low,  1+ε_high ) · *A* )",
                     "**ℒ**₍KL₎      =  β · ( ratio · (π_ref ⁄ π_θ)  −  log(π_ref ⁄ π_θ)  −  1 )                      (unbiased KL)",
                     "**ℒ**₍GRPO₎    =  ( **ℒ**₍clip₎  +  **ℒ**₍KL₎ )   averaged over valid tokens",
+                ]
+            )
+        case .klpo:
+            return (
+                prose: "设一个采样回答为 `*y*`，终止 reward 为 `*R*`，采样器提供 `log μ`，回归采用 token 粒度。校正项由 `klpo_kl_estimator` 决定，例如 MC 平均、Top-K 的头部与尾部，或完整分布。",
+                equations: [
+                    "*h*<sub>t</sub>   =  stop_grad( *R*  −  β · ( log π_θ(*y*<sub>t</sub>)  −  log μ(*y*<sub>t</sub>) ) )",
+                    "**ℒ**₍KLPO₎   =  − ∑<sub>t</sub>  *h*<sub>t</sub> · ( log π_θ(*y*<sub>t</sub>)  −  correction<sub>t</sub> )",
                 ]
             )
         case .onlineDPO:
@@ -533,9 +569,11 @@ private struct AlgorithmArticle: View {
             .init(setting: "grad_checkpoint", defaultValue: "true",
                   explanation: "将每个 transformer layer 的 forward 改为使用 `mx.checkpoint`。Activation memory 大致减半，代价是每层额外执行一次 recompute。"),
             .init(setting: "efficient_long_context", defaultValue: "false",
-                  explanation: "将长 sequences 切分为 `seq_step_size` chunks，并在其间复用 KV-cache。当 `max_seq_length` 较大且出现 OOM 时可启用。"),
+                  explanation: "将长 sequence 按 `seq_step_size` 分块并在块之间重用 KV-cache。SFT、DPO、CPO 和 ORPO 支持此项。增大 `max_seq_length` 后若出现 OOM，可启用此项。"),
             .init(setting: "seq_step_size", defaultValue: "512",
                   explanation: "`efficient_long_context` 使用的 chunk size。256–1024 是常见范围；更小的值占用更少 memory，但需要更多 recompute。"),
+            .init(setting: "recurrence_chunk_size", defaultValue: "64",
+                  explanation: "用于混合架构和 SSM 模型（Qwen3.5 / Qwen3-Next、Kimi Linear、Mamba、Jamba、Nemotron-H 等）的递归训练分块大小。块越小，内存占用越低，重计算越多。普通 Transformer 忽略此项。"),
             .init(setting: "mask_prompt", defaultValue: "false",
                   explanation: "为 true 时，仅在示例的 completion 部分计算 loss，prompt 被 mask。SFT 和 DPO 内部强制采用此行为；该 flag 用于自定义 dataset。"),
             .init(setting: "fuse", defaultValue: "true",
@@ -582,6 +620,28 @@ private struct AlgorithmArticle: View {
                       explanation: "冻结 reference model 的路径或 HF id。留空时，trainer 创建 base model 的第二份副本，因此 GPU memory 占用增加。"),
                 .init(setting: "prompt_feature / chosen_feature / rejected_feature", defaultValue: "auto",
                       explanation: "覆盖 preference schema 的列名。"),
+            ]
+
+        case .dsla:
+            return [
+                .init(setting: "dsla_loss", defaultValue: "dpo",
+                      explanation: "基础偏好目标：`dpo` 需要 reference model，`orpo` 和 `cpo` 无需 reference model。"),
+                .init(setting: "beta / dpo_cpo_loss_type / delta", defaultValue: "0.1 / sigmoid / 50.0",
+                      explanation: "按 DPO/CPO 的方式传入偏好目标。ORPO 使用 `beta` 控制偏好项的权重。"),
+                .init(setting: "latent_weight", defaultValue: "0.1",
+                      explanation: "相对于 preference loss 的隐藏状态正则项权重。"),
+                .init(setting: "latent_margin", defaultValue: "0.05",
+                      explanation: "chosen 与 rejected 对 prompt 的余弦相似度目标差值。"),
+                .init(setting: "latent_gamma", defaultValue: "10.0",
+                      explanation: "软间隔 loss 的过渡锐度，必须为正数。"),
+                .init(setting: "latent_variant", defaultValue: "both",
+                      explanation: "可选 `similarity`、`direction` 或 `both`（对两项取平均）。"),
+                .init(setting: "latent_pooling", defaultValue: "answer_mean",
+                      explanation: "回答状态的池化方式：`answer_mean`、`last_token`、`last_k_mean`（最后 8 个 tokens）或 `prompt_answer_mean`。"),
+                .init(setting: "latent_layer", defaultValue: "final",
+                      explanation: "可选 `final`、`middle`、`late` 或从 0 开始的 block 索引。"),
+                .init(setting: "reference_model_path", defaultValue: "—",
+                      explanation: "仅 DSLA-DPO 使用。留空会加载冻结的 base model 副本。"),
             ]
 
         case .ftpo:
@@ -639,6 +699,24 @@ private struct AlgorithmArticle: View {
                       explanation: "可选 `grpo`（对全部 tokens 求 mean）、`bnpo`（按实际 token count 归一化）或 `dr_grpo`（除以 `batch_size · max_tokens`）。"),
                 .init(setting: "reference_model_path", defaultValue: "—",
                       explanation: "Reference model 的路径或 HF id，用于 KL，以及 `importance_sampling_level != none` 时的 importance ratio。"),
+            ]
+
+        case .klpo:
+            return [
+                .init(setting: "beta", defaultValue: "0.1",
+                      explanation: "每个 token 目标中的 KL 正则强度。"),
+                .init(setting: "klpo_route", defaultValue: "token",
+                      explanation: "`token` 对每个采样 token 做回归；`sequence` 对整个回答做回归。"),
+                .init(setting: "klpo_kl_estimator", defaultValue: "mc",
+                      explanation: "可选 `mc`（额外采样）、`topk`（采样分布的头部和尾部）、`binary`（开销最低）或 `full`（在完整 vocabulary 上精确计算，内存占用最高）。"),
+                .init(setting: "klpo_mc_samples", defaultValue: "128",
+                      explanation: "MC 估计器为每个访问到的前缀进行额外采样的次数。"),
+                .init(setting: "klpo_top_k / klpo_tail_floor", defaultValue: "128 / 1e-6",
+                      explanation: "Top-K 估计器保留的头部大小和最小尾部概率。"),
+                .init(setting: "max_completion_length / temperature", defaultValue: "512 / 1.0",
+                      explanation: "为每个 prompt 收集一个回答时使用的采样设置。"),
+                .init(setting: "reward_functions / reward_functions_file / reward_weights", defaultValue: "—",
+                      explanation: "与 GRPO 使用相同的 reward callbacks。留空使用默认的 R1 reward functions。"),
             ]
 
         case .onlineDPO:
@@ -731,6 +809,10 @@ private struct AlgorithmArticle: View {
             """
             DPO 需要每行对应一个 preference 的 dataset，至少包含 `chosen` 和 `rejected`。`prompt` 列可选但建议提供；若存在，会在 tokenisation 前添加到两个 completions 的开头。\n\n内置默认值为 `mlx-community/Human-Like-DPO`，采用 prompt/chosen/rejected 格式。
             """
+        case .dsla:
+            """
+            DSLA 使用与 DPO 相同的数据行：`prompt`、`chosen`、`rejected` 及可选的 `system`。渲染后的生成 prompt 必须是两个回答完全一致的 token 前缀，请先核对非标准 chat template。\n\n内置默认数据集为 `mlx-community/Human-Like-DPO`。
+            """
         case .ftpo:
             """
             FTPO 接受 Hugging Face dataset repo 或本地 Antidoom JSONL 文件：`train.jsonl`，以及可选的 `valid.jsonl` 和 `test.jsonl`。每行必须包含 `context_with_chat_template`、`rejected_decoded` 和 `multi_chosen_decoded`。最后一个字段包含一个或多个可接受的 next-token continuations。
@@ -746,6 +828,10 @@ private struct AlgorithmArticle: View {
         case .grpo:
             """
             GRPO 至少需要 `prompt` 字段；使用默认 `r1_*` reward functions 时还需要 `answer` 字段。Trainer 为每行生成的 4-tuple 是 `(prompt_tokens, answer_tokens, prompt_text, answer_text)`；可选的第 5 个元素是 `type`，用于按类别切换 reward functions。\n\n内置默认值为 reasoning dataset `mlx-community/Dolci-Think-RL-7B-2k`。
+            """
+        case .klpo:
+            """
+            KLPO 使用与 GRPO 相同的数据行：`prompt`，以及供默认 `r1_*` reward functions 使用的 `answer`。`system` 和 `type` 可选。\n\n内置默认数据集为 `mlx-community/Dolci-Think-RL-7B-2k`。
             """
         case .onlineDPO, .xpo, .rlhfReinforce, .ppo:
             """
@@ -766,6 +852,10 @@ private struct AlgorithmArticle: View {
             """
             适合在 SFT 后、已有静态 preference dataset（如 UltraFeedback、HelpSteer、Anthropic HH）时使用。原指南将 DPO 描述为计算开销较低的 preference 算法：每个 completion 在 policy 上一次 forward pass，在 reference 上一次 forward pass。\n\n标签有噪声或相互矛盾时可用 `loss_type=ipo`；若 policy 出现 SFT loss 未能约束的 reference 漂移，可用 `loss_type=dpop`。
             """
+        case .dsla:
+            """
+            当 DPO 或 ORPO 改善了偏好指标，但模型回答仍易跑题时，可以考虑 DSLA。它只增加少量计算即可在表示层引入监督。内存紧张时，可将 `dsla_loss` 设为 `orpo` 或 `cpo`，省去 reference model。
+            """
         case .ftpo:
             """
             当 reasoning model 反复进入已知的不良 continuation loops，且已有 Antidoom 数据行标明 rejected 分支和可接受替代项时，可使用 FTPO 定向修复。它不能替代广泛的 SFT 或 DPO alignment。
@@ -781,6 +871,10 @@ private struct AlgorithmArticle: View {
         case .grpo:
             """
             适用于拥有*可验证* reward（数学正确性、代码执行、格式合规等），而非标注 preference dataset 的情况。GRPO 是近期 reasoning models（DeepSeek-R1、Qwen3-Instruct reasoning mode）使用的重要方法。其 completions 可能与 SFT 输出明显不同，这正是训练目的。
+            """
+        case .klpo:
+            """
+            当 reward 像 GRPO 一样可验证，而你希望减少每个 step 的生成次数，或 GRPO 的分组归一化对该 reward 不稳定时，可以尝试 KLPO。可从 token 粒度和 MC 估计器开始。
             """
         case .onlineDPO:
             """
@@ -833,6 +927,12 @@ private struct AlgorithmArticle: View {
                 "出现 NaNs 时，常见原因是在当前 `lr` 下使用 `loss_type=dpop` 且 `delta` 过大，可先将 `delta` 降至 10。",
                 "这里也支持 `efficient_long_context`。回答较长的 preference dataset（例如完整文档 diffs）可受益于分块 forward passes。",
             ]
+        case .dsla:
+            [
+                "观察实时指标中的 `latent_sim_margin` 和 `latent_dir_margin`。两者应有所上升；若一直不变，可提高 `latent_weight`。",
+                "此模式不支持 Efficient long context。可通过 gradient checkpointing 和递归分块大小降低内存占用。",
+                "DSLA 支持 QAT，只有 bits、group size 和 start step 设置生效。",
+            ]
         case .ftpo:
             [
                 "长时间运行前先核对 Antidoom 字段名；FTPO 不接受普通 DPO chosen/rejected 数据行。",
@@ -859,6 +959,12 @@ private struct AlgorithmArticle: View {
                 "原指南建议 `clip_ratio_total` 在 0.05–0.2 范围。低于此范围时 advantage 信号可能较弱；高于此范围时 policy 的每个 step 可能过于激进。",
                 "对于包含较长 completions 的 reasoning 任务，`importance_sampling_level = sequence` 可帮助改善稳定性。",
                 "GRPO 的每个 step 都包含 generation pass，因此较慢。原指南估计，相同 `batch_size` 下耗时可能为 SFT step 的 4–8x；实际速度取决于配置与 model。",
+            ]
+        case .klpo:
+            [
+                "可从 `klpo_route = token`、`klpo_kl_estimator = mc` 和 `beta = 0.1` 开始。",
+                "内存紧张时，可减小 `klpo_mc_samples` 或改用 `binary` 估计器。`full` 会为每个 token 保存完整 vocabulary。",
+                "reward 在回答结束时给出。如果 reward 几乎总是 0，KLPO 就得不到有效的学习信号。可先用少量样本检查 reward 的分布。",
             ]
         case .onlineDPO:
             [

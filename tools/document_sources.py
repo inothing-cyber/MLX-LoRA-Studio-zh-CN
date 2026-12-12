@@ -13,19 +13,19 @@ import localize
 
 PROJECT = Path(__file__).resolve().parents[1]
 GUIDE = "Sources/MLXLoRAStudio/Views/AlgorithmGuideView.swift"
-REVIEWED_COMMIT = "69e34a31aca717b6d5a0a4f5306e25cf7c0b18f1"
+REVIEWED_COMMIT = "ed9af61a4cd67fd587209f064dcdd404440b344f"
 ALGORITHMS = {
-    "sft": ["P04"], "dpo": ["P05"], "ftpo": ["P13"],
+    "sft": ["P04"], "dsla": ["D10"], "klpo": ["P19", "D11"], "dpo": ["P05"], "ftpo": ["P13"],
     "cpo": ["P06"], "orpo": ["P07"], "grpo": ["P08", "P09"],
     "onlineDPO": ["P05", "P12"], "xpo": ["P05", "P10"],
     "rlhfReinforce": ["P04", "P11"], "ppo": ["P04", "P09"],
 }
 # These are reviewed ranges in the pinned original, never in translated sources.
 BLOCKS = [
-    (262, 318, "算法概述"), (321, 386, "算法直觉"),
-    (402, 494, "算法数学说明"), (598, 755, "算法参数"),
-    (761, 805, "数据格式"), (810, 857, "适用场景"),
-    (875, 943, "操作建议"),
+    (264, 333, "算法概述"), (335, 414, "算法直觉"),
+    (429, 540, "算法数学说明"), (645, 846, "算法参数"),
+    (848, 907, "数据格式"), (909, 966, "适用场景"),
+    (982, 1063, "操作建议"),
 ]
 TABLE_NAMES = {
     "bilingual-labels": "双语参数与标签", "core": "通用界面与设置",
@@ -33,16 +33,15 @@ TABLE_NAMES = {
     "guide-foundations": "指南：基础知识", "guide-intro": "指南：算法介绍",
     "guide-parameters": "指南：参数说明", "guide-usage": "指南：数据与用法",
     "interface": "界面说明与交互", "model-display": "模型类型与显示",
-    "synthetic": "遗留合成数据页面",
+    "synthetic": "遗留合成数据页面", "v3-interface": "3.0.0 新增界面与指南",
 }
 CLARIFICATIONS = {
-    49: "保留原指南 3.0.0 背景，并提示以内置后端实际版本为准。",
-    547: "本项目补充区分论文 α/r 约定与本次观察的 mlx-lm scale 参数；不改变参数。",
-    1287: "本项目补充区分论文公式与具体 MLX scale 实现。",
-    1316: "本项目补充说明不能把论文 α/r 直接用于现有 scale 值换算。",
-    1470: "本项目将原指南整数公式标为示意，提醒以具体 MLX quantization mode 为准。",
-    1489: "本项目补充 MXFP4/E8M0 与整数示意公式的区别。",
-    1524: "本项目补充 MXFP4 分组和编码区别。",
+    592: "本项目说明论文约定、量化示意与本版实现的区别。",
+    1406: "本项目说明论文约定、量化示意与本版实现的区别。",
+    1435: "本项目说明论文约定、量化示意与本版实现的区别。",
+    1589: "本项目说明论文约定、量化示意与本版实现的区别。",
+    1608: "本项目说明论文约定、量化示意与本版实现的区别。",
+    1643: "本项目说明论文约定、量化示意与本版实现的区别。",
 }
 
 
@@ -84,11 +83,11 @@ def background(row, ranges):
         if start <= line <= end:
             refs, section = list(ids), label
             break
-    if 1254 <= line <= 1350:
+    if 1372 <= line <= 1462:
         refs, section = ["P01", "P03"], "Adaptation methods"
-    elif 1353 <= line <= 1452:
+    elif 1469 <= line <= 1562:
         refs, section = ["P16", "P17", "D01", "D02"], "Optimizers"
-    elif line >= 1455:
+    elif line >= 1571:
         refs, section = ["P02", "P18"], "Quantization / QAT"
     text = row["source_value"] + " " + row["target_value"]
     for pattern, extra in [(r"\b(?:DFT|Dynamic Fine-Tuning)\b", ["P14"]),
@@ -96,7 +95,7 @@ def background(row, ranges):
                            (r"\bMXFP4\b", ["D09"])]:
         if re.search(pattern, text):
             refs.extend(extra)
-    if line == 547:
+    if line in CLARIFICATIONS and 580 <= line < 645:
         refs.append("P01")
     return sorted(set(refs)), section
 

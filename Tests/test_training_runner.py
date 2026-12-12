@@ -1,4 +1,5 @@
 import importlib.util
+import os
 import sys
 import types
 import unittest
@@ -9,8 +10,10 @@ from unittest import mock
 TRAINERS = [
     ("cpo_trainer", "CPOTrainingArgs", "train_cpo", "cpo"),
     ("dpo_trainer", "DPOTrainingArgs", "train_dpo", "dpo"),
+    ("dsla_trainer", "DSLATrainingArgs", "train_dsla", "dsla"),
     ("ftpo_trainer", "FTPOTrainingArgs", "train_ftpo", "ftpo"),
     ("grpo_trainer", "GRPOTrainingArgs", "train_grpo", "grpo"),
+    ("klpo_trainer", "KLPOTrainingArgs", "train_klpo", "klpo"),
     ("online_dpo_trainer", "OnlineDPOTrainingArgs", "train_online_dpo", "online_dpo"),
     ("orpo_trainer", "ORPOTrainingArgs", "train_orpo", "orpo"),
     ("ppo_trainer", "PPOTrainingArgs", "train_ppo", "ppo"),
@@ -88,6 +91,8 @@ def install_training_runner_stubs():
         "grad_checkpoint": False,
         "gradient_accumulation_steps": 1,
         "efficient_long_context": False,
+        "recurrence_chunk_size": 64,
+        "micro_batch_size": None,
         "qat_enable": False,
         "qat_bits": 8,
         "qat_group_size": 64,
@@ -137,6 +142,18 @@ def install_training_runner_stubs():
         "importance_sampling_level": None,
         "alpha": [1e-5],
         "lm_studio_name": None,
+        "dsla_loss": "dpo",
+        "latent_weight": 0.1,
+        "latent_margin": 0.05,
+        "latent_gamma": 10.0,
+        "latent_variant": "both",
+        "latent_pooling": "answer_mean",
+        "latent_layer": "final",
+        "klpo_route": "token",
+        "klpo_kl_estimator": "mc",
+        "klpo_mc_samples": 128,
+        "klpo_top_k": 128,
+        "klpo_tail_floor": 1e-6,
     }
     train.build_lora_config = lambda _args: {"rank": 8}
     train.evaluate_model = mock.Mock()
@@ -145,7 +162,21 @@ def install_training_runner_stubs():
     train.load_reward_functions_from_file = mock.Mock()
 
     datasets = types.ModuleType("mlx_lm_lora.trainer.datasets")
-    datasets.CacheDataset = lambda rows: rows
+
+    class CacheDataset:
+        def __init__(self, rows):
+            self._data = rows
+
+        def __len__(self):
+            return len(self._data)
+
+        def __getitem__(self, index):
+            return self._data[index]
+
+        def itemlen(self, index):
+            return len(self._data[index])
+
+    datasets.CacheDataset = CacheDataset
     datasets.load_dataset = mock.Mock(
         return_value=([{"text": "a"}], [{"text": "b"}], [{"text": "c"}])
     )
@@ -209,6 +240,101 @@ def load_training_runner():
 
 
 class TrainingRunnerTests(unittest.TestCase):
+    def test_bounded_dataset_cache_evicts_least_recently_used_rows(self):
+        runner, _stubs = load_training_runner()
+
+        class ProcessedRows:
+            def __init__(self):
+                self.rows = [[0], [1], [2]]
+                self.processed = []
+
+            def __len__(self):
+                return len(self.rows)
+
+            def __getitem__(self, index):
+                return self.rows[index]
+
+            def process(self, row):
+                self.processed.append(row[0])
+                return tuple(row)
+
+        rows = ProcessedRows()
+        cached = runner.BoundedCacheDataset(rows, max_items=2)
+
+        self.assertEqual(cached[0], (0,))
+        self.assertEqual(cached[1], (1,))
+        self.assertEqual(cached[0], (0,))  # Refresh row 0 in the LRU order.
+        self.assertEqual(cached[2], (2,))  # Evicts row 1.
+        self.assertEqual(cached[1], (1,))  # Row 1 must be processed again.
+
+        self.assertEqual(rows.processed, [0, 1, 2, 1])
+        self.assertEqual(len(cached._proc_data), 2)
+        self.assertEqual(list(cached._proc_data), [2, 1])
+
+    def test_bounded_dataset_cache_can_disable_retention(self):
+        runner, _stubs = load_training_runner()
+
+        class ProcessedRows:
+            def __init__(self):
+                self.processed = 0
+
+            def __len__(self):
+                return 1
+
+            def __getitem__(self, _index):
+                return {"text": "example"}
+
+            def process(self, row):
+                self.processed += 1
+                return row["text"]
+
+        rows = ProcessedRows()
+        cached = runner.BoundedCacheDataset(rows, max_items=0)
+
+        self.assertEqual(cached[0], "example")
+        self.assertEqual(cached[0], "example")
+        self.assertEqual(rows.processed, 2)
+        self.assertEqual(cached._proc_data, {})
+
+    def test_dataset_cache_limit_defaults_and_accepts_environment_override(self):
+        runner, _stubs = load_training_runner()
+
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(
+                runner._dataset_cache_item_limit(), runner.DEFAULT_DATASET_CACHE_ITEMS
+            )
+        with mock.patch.dict(os.environ, {"MLX_LORA_STUDIO_DATASET_CACHE_ITEMS": "17"}):
+            self.assertEqual(runner._dataset_cache_item_limit(), 17)
+        with mock.patch.dict(os.environ, {"MLX_LORA_STUDIO_DATASET_CACHE_ITEMS": "0"}):
+            self.assertEqual(runner._dataset_cache_item_limit(), 0)
+        with mock.patch.dict(
+            os.environ, {"MLX_LORA_STUDIO_DATASET_CACHE_ITEMS": "invalid"}
+        ):
+            self.assertEqual(
+                runner._dataset_cache_item_limit(), runner.DEFAULT_DATASET_CACHE_ITEMS
+            )
+
+    def test_run_bounds_train_and_validation_but_does_not_cache_test_rows(self):
+        runner, stubs = load_training_runner()
+        args = runner._normalize_spec(
+            {"train_mode": "sft", "adapter_path": "adapters", "test": True}
+        )
+
+        with mock.patch.dict(os.environ, {"MLX_LORA_STUDIO_DATASET_CACHE_ITEMS": "2"}):
+            runner.run(args)
+
+        trainer_call = stubs.trainer_calls["sft"].call_args.kwargs
+        train_set = trainer_call["train_dataset"]
+        valid_set = trainer_call["val_dataset"]
+        test_set = stubs.train.evaluate_model.call_args.kwargs["test_set"]
+
+        self.assertIsInstance(train_set, runner.BoundedCacheDataset)
+        self.assertIsInstance(valid_set, runner.BoundedCacheDataset)
+        self.assertIsInstance(test_set, runner.BoundedCacheDataset)
+        self.assertEqual(train_set._max_items, 2)
+        self.assertEqual(valid_set._max_items, 2)
+        self.assertEqual(test_set._max_items, 0)
+
     def test_system_prompt_fallback_only_fills_missing_or_empty_values(self):
         runner, _stubs = load_training_runner()
         rows = [
@@ -264,6 +390,29 @@ class TrainingRunnerTests(unittest.TestCase):
                 "reference_model_path": "ref-model",
             },
             "orpo": {"beta": 0.2, "reward_scaling": 1.5},
+            "dsla": {
+                "loss_type": "cpo",
+                "dpo_cpo_loss_type": "ipo",
+                "beta": 0.2,
+                "delta": 7.0,
+                "latent_weight": 0.2,
+                "latent_margin": 0.1,
+                "latent_gamma": 5.0,
+                "latent_variant": "direction",
+                "latent_pooling": "last_token",
+                "latent_layer": "-4",
+            },
+            "klpo": {
+                "beta": 0.2,
+                "route": "sequence",
+                "kl_estimator": "topk",
+                "mc_samples": 32,
+                "top_k": 64,
+                "tail_floor": 1e-5,
+                "max_completion_length": 64,
+                "temperature": 0.6,
+                "reward_weights": [0.25, 0.75],
+            },
             "grpo": {
                 "beta": 0.2,
                 "group_size": 3,
@@ -304,6 +453,7 @@ class TrainingRunnerTests(unittest.TestCase):
                 "reference_model_path": "ref-model",
                 "judge": "judge-model",
                 "max_completion_length": 64,
+                "micro_batch_size": 2,
             },
             "xpo": {
                 "beta": 0.2,
@@ -368,6 +518,20 @@ class TrainingRunnerTests(unittest.TestCase):
                         "grpo_loss_type": "dr_grpo",
                         "importance_sampling_level": "sequence",
                         "alpha": "[0.00001, 0.00002]",
+                        "recurrence_chunk_size": 32,
+                        "micro_batch_size": 2,
+                        "dsla_loss": "cpo",
+                        "latent_weight": 0.2,
+                        "latent_margin": 0.1,
+                        "latent_gamma": 5.0,
+                        "latent_variant": "direction",
+                        "latent_pooling": "last_token",
+                        "latent_layer": "-4",
+                        "klpo_route": "sequence",
+                        "klpo_kl_estimator": "topk",
+                        "klpo_mc_samples": 32,
+                        "klpo_top_k": 64,
+                        "klpo_tail_floor": 1e-5,
                     }
                 )
 
@@ -386,8 +550,9 @@ class TrainingRunnerTests(unittest.TestCase):
                     "max_seq_length": 256,
                     "grad_checkpoint": True,
                     "gradient_accumulation_steps": 3,
+                    "recurrence_chunk_size": 32,
                 }
-                if mode != "ftpo":
+                if mode not in {"ftpo", "klpo"}:
                     common_args.update(
                         {
                             "qat_enable": True,
@@ -406,6 +571,9 @@ class TrainingRunnerTests(unittest.TestCase):
                 for key, value in expected_extra_args[mode].items():
                     self.assertEqual(getattr(training_args, key), value)
 
+                if mode in runner.MICRO_BATCH_MODES:
+                    self.assertEqual(training_args.micro_batch_size, 2)
+
                 if mode in runner.REFERENCE_MODES:
                     stubs.train.load_reference_model.assert_called_once()
                     self.assertEqual(call["ref_model"], "reference")
@@ -421,7 +589,7 @@ class TrainingRunnerTests(unittest.TestCase):
                 else:
                     stubs.train.load_judge_model.assert_not_called()
 
-                if mode == "grpo":
+                if mode in runner.REWARD_FUNCTION_MODES:
                     stubs.train.load_reward_functions_from_file.assert_called_once_with(
                         "/tmp/rewards.py"
                     )
@@ -524,6 +692,98 @@ class TrainingRunnerTests(unittest.TestCase):
 
         with mock.patch.object(runner.mx, "get_peak_memory", return_value=2_000):
             guard.check("testing")
+
+    def test_dsla_dpo_loads_reference_and_drops_long_context(self):
+        runner, stubs = load_training_runner()
+        args = runner._normalize_spec(
+            {
+                "train_mode": "dsla",
+                "dsla_loss": "dpo",
+                "adapter_path": "adapters",
+                "efficient_long_context": True,
+                "fuse": False,
+            }
+        )
+
+        self.assertFalse(args.efficient_long_context)
+        self.assertIsNone(args.seq_step_size)
+        runner.run(args)
+
+        stubs.train.load_reference_model.assert_called_once()
+        call = stubs.trainer_calls["dsla"].call_args.kwargs
+        self.assertEqual(call["ref_model"], "reference")
+        self.assertEqual(call["args"].loss_type, "dpo")
+
+    def test_judge_modes_require_a_judge(self):
+        runner, _stubs = load_training_runner()
+        for mode in ("online_dpo", "ppo", "rlhf_reinforce", "xpo"):
+            with self.subTest(train_mode=mode):
+                with self.assertRaisesRegex(ValueError, "requires a judge model"):
+                    runner._normalize_spec(
+                        {"train_mode": mode, "adapter_path": "adapters", "judge": " "}
+                    )
+
+    def test_invalid_klpo_estimator_is_rejected(self):
+        runner, _stubs = load_training_runner()
+        with self.assertRaisesRegex(ValueError, "klpo_kl_estimator"):
+            runner._normalize_spec(
+                {
+                    "train_mode": "klpo",
+                    "adapter_path": "adapters",
+                    "klpo_kl_estimator": "exact",
+                }
+            )
+
+    def test_dsla_test_metrics_are_parsed(self):
+        runner, _stubs = load_training_runner()
+        metrics = runner._test_metrics_from_output(
+            "DSLA Test loss: 0.512\nChosen reward: 1.250, rejected reward: -0.750\n",
+            10,
+        )
+        self.assertEqual(metrics["test_loss"], 0.512)
+        self.assertEqual(metrics["test_chosen_reward"], 1.25)
+        self.assertEqual(metrics["test_rejected_reward"], -0.75)
+
+    def test_failed_test_evaluation_is_reported_not_raised(self):
+        runner, _stubs = load_training_runner()
+        runner.evaluate_model.side_effect = RuntimeError("boom")
+
+        metrics = runner._evaluate_test_split(
+            args=SimpleNamespace(iters=1),
+            model=object(),
+            tokenizer=object(),
+            reference_model=None,
+            judge_model=None,
+            judge_tokenizer=None,
+            test_set=[],
+        )
+
+        self.assertEqual(metrics, {})
+
+    def test_successful_test_evaluation_returns_metrics(self):
+        runner, _stubs = load_training_runner()
+        runner.evaluate_model.side_effect = None
+
+        def _emit(*_args, **_kwargs):
+            print("Test Results:")
+            print("  Loss: 0.512")
+            print("  Perplexity: 1.664")
+            print("  Tokens: 42")
+
+        runner.evaluate_model.side_effect = lambda *a, **k: _emit()
+
+        metrics = runner._evaluate_test_split(
+            args=SimpleNamespace(iters=1),
+            model=object(),
+            tokenizer=object(),
+            reference_model=None,
+            judge_model=None,
+            judge_tokenizer=None,
+            test_set=[],
+        )
+
+        self.assertEqual(metrics.get("test_loss"), 0.512)
+        self.assertEqual(metrics.get("test_ppl"), 1.664)
 
 
 if __name__ == "__main__":

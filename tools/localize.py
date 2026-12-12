@@ -21,7 +21,7 @@ GRAMMATICAL_PLURAL_DROPS = {
     ('RunsView.swift', 130): ['count == 1 ? "" : "s"'],
     ('RunsView.swift', 132): ['count == 1 ? "" : "s"'],
     ('SyntheticDataView.swift', 445): ['scrapedModels.count == 1 ? "" : "s"'],
-    ('TrainingView.swift', 253): ['n == 1 ? "" : "s"', 'd == 1 ? "" : "s"'],
+    ('TrainingView.swift', 304): ['n == 1 ? "" : "s"', 'd == 1 ? "" : "s"'],
     ('SharedControls.swift', 222): ['text.count == 1 ? "" : "s"'],
 }
 
@@ -215,6 +215,8 @@ def migration(source):
         old_values[row['file']].add(row['source_value'])
     added=[]
     for path in sorted((source/'Sources/MLXLoRAStudio').rglob('*.swift')):
+        if path.name.startswith('._'):
+            continue
         for row in audit.strings_in_file(path):
             if row['source_value'] not in old_values[row['file']] and row['classification']=='display_candidate':
                 added.append({'file':row['file'],'line':row['line'],'source_value':row['source_value']})
@@ -240,8 +242,10 @@ def verify_committed():
         WORK=Path(temporary)/'source'
         prepare()
         for folder in ('Sources/MLXLoRAStudio','Backend','Tests'):
-            generated={str(p.relative_to(WORK/folder)):sha(p) for p in (WORK/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
-            committed={str(p.relative_to(PROJECT/folder)):sha(p) for p in (PROJECT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts}
+            generated={str(p.relative_to(WORK/folder)):sha(p) for p in (WORK/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts
+                       and not p.name.startswith('._') and p.name != '.DS_Store'}
+            committed={str(p.relative_to(PROJECT/folder)):sha(p) for p in (PROJECT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts
+                       and not p.name.startswith('._') and p.name != '.DS_Store'}
             if generated!=committed:
                 raise ValueError('Committed files differ from reviewed localization: '+folder)
     print('Committed source exactly reproduces reviewed localization; Backend unchanged.')

@@ -1,12 +1,11 @@
-# Explicit reviewed UI occurrence selectors. Technical labels not listed stay original.
 MLXLoRAStudioApp.swift:55	停止任务
 MLXLoRAStudioApp.swift:72	开始任务
 MLXLoRAStudioApp.swift:74	恢复任务
 MLXLoRAStudioApp.swift:74#1	暂停任务
 ContentView.swift:43	停止
-ContentView.swift:85	恢复
-ContentView.swift:85#1	暂停
-ContentView.swift:87	运行
+ContentView.swift:87	恢复
+ContentView.swift:87#1	暂停
+ContentView.swift:89	运行
 AboutView.swift:8	关于
 AboutView.swift:9	作者、引用方式，以及这个应用诞生的原因。
 AboutView.swift:14	MLX LoRA Studio 是一款原生桌面应用，可在 Apple silicon 上通过 LoRA、DoRA、supervised fine-tuning、preference optimization 和 reinforcement-style training loops 对语言模型进行 fine-tuning，并实时监控运行。
@@ -113,7 +112,6 @@ SettingsView.swift:108	重新显示首次使用时的界面引导。
 SettingsView.swift:116	重新查看引导
 SettingsView.swift:121	包更新
 SettingsView.swift:122	内置后端
-SettingsView.swift:126	这是每次构建应用时复制进来的后端。3.1.2 版本为 recurrent 和 hybrid SSM model 添加了自动 memory-safe training 支持，无需额外配置。
 SettingsView.swift:133	Python 后端
 SettingsView.swift:135	更新或重新安装 MLX runtime 包，然后安装此版本应用固定使用的本地 mlx-lm-lora 及其依赖，其中包括 OpenAI-compatible API 支持。
 SettingsView.swift:144	更新

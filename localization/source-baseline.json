@@ -1,385 +1,381 @@
 {
-  "commit": "69e34a31aca717b6d5a0a4f5306e25cf7c0b18f1",
+  "commit": "ed9af61a4cd67fd587209f064dcdd404440b344f",
   "files": {
-    ".github/workflows/release.yml": {
-      "size": 11142,
-      "sha256": "fa26bb23f18bf0b0bdc36f108a6e777abf7bf761b59321190632bbd6e645c453",
-      "executable": true
+    ".github/workflows/tests.yml": {
+      "size": 862,
+      "sha256": "7be7c23641922613d1cded638f5c77320fe2ec373e0c4318c934665d0cb46e87"
     },
     ".gitignore": {
-      "size": 112,
-      "sha256": "e3c3f28ae4e338b7765bf885a0cc8484ee08e872c84f4cd7b18e2acaad4357d1",
-      "executable": true
+      "size": 137,
+      "sha256": "ac9a5fdb8c150bb845e18d986badd551c6c73a580e8ef25b4e48d6e2d8b42afe"
     },
     ".pre-commit-config.yaml": {
       "size": 237,
-      "sha256": "fc71c307aaddfdfb802fb157d8f4c78adc799af4f7b6d71d5390b6c36f7c5848",
-      "executable": true
+      "sha256": "fc71c307aaddfdfb802fb157d8f4c78adc799af4f7b6d71d5390b6c36f7c5848"
     },
     "Backend/hf_upload.py": {
       "size": 42101,
-      "sha256": "166c0401e3a8529b9f6ee0e013e29316e3f653b114543c0f169fb96a1eb5f86f",
-      "executable": true
+      "sha256": "166c0401e3a8529b9f6ee0e013e29316e3f653b114543c0f169fb96a1eb5f86f"
     },
     "Backend/requirements.txt": {
-      "size": 34,
-      "sha256": "c0533ab8362c96101634182c4d79b4b73871eb17b9a37ca092528ca372ac21c6",
-      "executable": true
+      "size": 35,
+      "sha256": "bc9f10e5da3c322a18ba82229f3f8715c36c410e38b9641d6d9ac6d0dc45a178"
     },
     "Backend/training_runner.py": {
-      "size": 34978,
-      "sha256": "624e9f7b1d7158b86e7daaf0e09939e7e1d34622e83dbb1db92ca3404360e9d3",
-      "executable": true
+      "size": 46750,
+      "sha256": "00696f24e47c8d72dc858b3d99892736712885011aa3d109666419dce500243f"
     },
     "LICENSE": {
       "size": 1074,
-      "sha256": "c3d8d5beb4ba01ef645ca2e3a3061942aa3af39a7bd146b22d11ad096f62e404",
-      "executable": true
+      "sha256": "c3d8d5beb4ba01ef645ca2e3a3061942aa3af39a7bd146b22d11ad096f62e404"
     },
     "Package.swift": {
       "size": 566,
-      "sha256": "030ac0805c53237a2a27ab51d7280a60f386a4f36835d11e032f53b430dc45bb",
-      "executable": true
+      "sha256": "030ac0805c53237a2a27ab51d7280a60f386a4f36835d11e032f53b430dc45bb"
     },
     "README.md": {
-      "size": 26434,
-      "sha256": "a7f89a822e70cee2b1e57a5ecb39d162dbe62f6793cca542b04836b5d199aaa2",
-      "executable": true
+      "size": 27571,
+      "sha256": "52c52da33fef50f7096521289955b7a09b0446f06649d866f4865b1dd39a71a6"
     },
     "Sources/MLXLoRAStudio/App/MLXLoRAStudioApp.swift": {
       "size": 2670,
-      "sha256": "9f7ff19535b5e14e2eebff8d02bf10126a514e90f466279954e367eb15d702f9",
-      "executable": true
+      "sha256": "9f7ff19535b5e14e2eebff8d02bf10126a514e90f466279954e367eb15d702f9"
+    },
+    "Sources/MLXLoRAStudio/Models/MCPModels.swift": {
+      "size": 2639,
+      "sha256": "0e4263cbeef70a7e4ce790a8763ec7e9e33b7f43d7a60adc3a5866c18f6151f3"
     },
     "Sources/MLXLoRAStudio/Models/PythonEnvironment.swift": {
       "size": 1603,
-      "sha256": "0a2eafdd18f45f92a486321e040dd1cccb1469b9e65bfa0e2f6e5286b81f076d",
-      "executable": true
+      "sha256": "0a2eafdd18f45f92a486321e040dd1cccb1469b9e65bfa0e2f6e5286b81f076d"
     },
     "Sources/MLXLoRAStudio/Models/TrainingModels.swift": {
-      "size": 53498,
-      "sha256": "91ca1998389d587477eec98c2a75aa8c675b223266147871d8d7312647f6ceff",
-      "executable": true
+      "size": 60877,
+      "sha256": "627017e4627f8a95bc87f8c9664b63dbfbd28593f46e09564b2b7fb75b8f915a"
     },
     "Sources/MLXLoRAStudio/Services/HFCacheScanner.swift": {
       "size": 4332,
-      "sha256": "300bf486449813d63a1ca5635a457ca47a2331396876ea7e52abc9e29e1e66fe",
-      "executable": true
+      "sha256": "300bf486449813d63a1ca5635a457ca47a2331396876ea7e52abc9e29e1e66fe"
     },
     "Sources/MLXLoRAStudio/Services/IOGPUWiredLimitService.swift": {
       "size": 1646,
-      "sha256": "53ff86abbfe2105d52fcba223b89a9a599869acf805af475e0098909c0b307cb",
-      "executable": true
+      "sha256": "53ff86abbfe2105d52fcba223b89a9a599869acf805af475e0098909c0b307cb"
     },
     "Sources/MLXLoRAStudio/Services/JobCompletionNotifier.swift": {
       "size": 2419,
-      "sha256": "0a98355abec94a22542bf16f9769c05818109bc04dbe14a4d919b48e136472fe",
-      "executable": true
+      "sha256": "0a98355abec94a22542bf16f9769c05818109bc04dbe14a4d919b48e136472fe"
+    },
+    "Sources/MLXLoRAStudio/Services/MCPCommunitySkillInstaller.swift": {
+      "size": 4558,
+      "sha256": "8cd0d39f971ff4ba7072722051df7bd8405740a97aa0951a4e384f5dd1a1b1c6"
+    },
+    "Sources/MLXLoRAStudio/Services/MCPRunDashboardReader.swift": {
+      "size": 4086,
+      "sha256": "5a18057cb78951ef60c0fd6e2ec19089a8a51c5902f11259d4e3db095742aa06"
+    },
+    "Sources/MLXLoRAStudio/Services/MCPServerController.swift": {
+      "size": 16902,
+      "sha256": "1d3c398c63aed5d33764d5e528491d24b906d052dcf2e0e6756379baf35aff2e"
     },
     "Sources/MLXLoRAStudio/Services/ProviderModelCatalog.swift": {
       "size": 11226,
-      "sha256": "734e3743519f85366e93a97010011aecc6907c1a6c90bf3074571b6de78b15b2",
-      "executable": true
+      "sha256": "734e3743519f85366e93a97010011aecc6907c1a6c90bf3074571b6de78b15b2"
     },
     "Sources/MLXLoRAStudio/Services/PythonEnvironmentDiscovery.swift": {
       "size": 14970,
-      "sha256": "e800a8d8006c24fe270e31f81f0088c6f58d4057b6d1a53d02498690dc0fb69c",
-      "executable": true
+      "sha256": "e800a8d8006c24fe270e31f81f0088c6f58d4057b6d1a53d02498690dc0fb69c"
     },
     "Sources/MLXLoRAStudio/Services/PythonEnvironmentProvisioner.swift": {
-      "size": 9699,
-      "sha256": "b284a80b64c36d311ca1beed7b0c98a73caa8627faacd950a34cec9cb735cf15",
-      "executable": true
+      "size": 10089,
+      "sha256": "ebcae02a6073c71ff4521fbe8ab610d916413ec3129001102158f3f715b760b5"
     },
     "Sources/MLXLoRAStudio/Services/PythonJobRunner.swift": {
-      "size": 51003,
-      "sha256": "2883d9f494539dfa221587573b338a877911f1bb7dee3c625c3694bc0a44424c",
-      "executable": true
+      "size": 51269,
+      "sha256": "e9f871b195ba2079d4fa37758d46df8dd10b2227ce8e8f315a084decd19d263f"
     },
     "Sources/MLXLoRAStudio/Services/RunArchive.swift": {
       "size": 14189,
-      "sha256": "653a99efa8c922d74d90e4fa6b75bd1a4c7a0e5d8f8ecf2cafa310253be71467",
-      "executable": true
+      "sha256": "653a99efa8c922d74d90e4fa6b75bd1a4c7a0e5d8f8ecf2cafa310253be71467"
     },
     "Sources/MLXLoRAStudio/Stores/AppStore.swift": {
-      "size": 54536,
-      "sha256": "1cb6fbeccc63cc80686e5696f00884473abb895d45de64c65ce40d994655a99d",
-      "executable": true
+      "size": 55965,
+      "sha256": "166c4841ad2da6f74b42a309cf27a6df2d1ffd7b260ad78b3011ffe5881c5ebd"
     },
     "Sources/MLXLoRAStudio/Support/LiveMemoryMonitor.swift": {
       "size": 3483,
-      "sha256": "a4d693d007996aa0a3f6a51108229eda9c8ade772503e2af11907ccb6b4f06dd",
-      "executable": true
+      "sha256": "a4d693d007996aa0a3f6a51108229eda9c8ade772503e2af11907ccb6b4f06dd"
     },
     "Sources/MLXLoRAStudio/Support/MemoryEstimator.swift": {
-      "size": 16716,
-      "sha256": "33a484f5cf0faf30af646f72589132a2db20577f079ede74a54c46a675b8c75b",
-      "executable": true
+      "size": 16706,
+      "sha256": "38daf33b035f1c0ee9bd06099158fad65e091c2a1b18179c575f176be4a035f5"
     },
     "Sources/MLXLoRAStudio/Views/AboutView.swift": {
       "size": 9121,
-      "sha256": "281e66508bbcc600a6c67648d0788f769ffc89120fefe9223972c38a00e3d1e7",
-      "executable": true
+      "sha256": "281e66508bbcc600a6c67648d0788f769ffc89120fefe9223972c38a00e3d1e7"
     },
     "Sources/MLXLoRAStudio/Views/AlgorithmGuideView.swift": {
-      "size": 105551,
-      "sha256": "0aabae84d6f63f2f9bf5bce6d616380a9186df2a629e4f5abb7fc31783e9c1ed",
-      "executable": true
+      "size": 115153,
+      "sha256": "d82ee4f5c931c61218443c75cfe897270783b596289ff3d41d8d8100f894f976"
     },
     "Sources/MLXLoRAStudio/Views/ContentView.swift": {
-      "size": 3637,
-      "sha256": "88e18d590b069ff3d5553088e6393997153bac043989b2810a503db9117123e9",
-      "executable": true
+      "size": 3696,
+      "sha256": "cf1d41f4d80541d16e026cf4fb40e4c4c16ba5aa73f274266c820c2957f256b5"
     },
     "Sources/MLXLoRAStudio/Views/HFAssetPicker.swift": {
       "size": 9570,
-      "sha256": "a3d492fc755e384781d3d75b4bcafec6da131114b1b0f1ae4ccdd54f775ab5ad",
-      "executable": true
+      "sha256": "a3d492fc755e384781d3d75b4bcafec6da131114b1b0f1ae4ccdd54f775ab5ad"
     },
     "Sources/MLXLoRAStudio/Views/HFUploadView.swift": {
       "size": 12525,
-      "sha256": "8d56747eebc2bda88e9efa7bb35c6ac1ff666cf31ebe98a30b26212c659a0dee",
-      "executable": true
+      "sha256": "8d56747eebc2bda88e9efa7bb35c6ac1ff666cf31ebe98a30b26212c659a0dee"
     },
     "Sources/MLXLoRAStudio/Views/LiveMetricsView.swift": {
       "size": 24115,
-      "sha256": "20489de88a91515b46da2ea3c9de67f2d35f1bf304132f8e0573ef418bb7e961",
-      "executable": true
+      "sha256": "20489de88a91515b46da2ea3c9de67f2d35f1bf304132f8e0573ef418bb7e961"
     },
     "Sources/MLXLoRAStudio/Views/LiveRunPanel.swift": {
       "size": 10599,
-      "sha256": "102775e6efe5005433ae3a8fa5d9d20c2000042f8a2caa4f5951f4e533e10db5",
-      "executable": true
+      "sha256": "102775e6efe5005433ae3a8fa5d9d20c2000042f8a2caa4f5951f4e533e10db5"
+    },
+    "Sources/MLXLoRAStudio/Views/MCPServerView.swift": {
+      "size": 18395,
+      "sha256": "f07412876364237a02c0d5e9e5d8fcd436c82941e7e0279f1678cd7e506e2f02"
     },
     "Sources/MLXLoRAStudio/Views/OnboardingTourView.swift": {
       "size": 7614,
-      "sha256": "20a10c43f0d421868c5770c5633099b18d747b119cb562cdcce5f60bd9683d4c",
-      "executable": true
+      "sha256": "20a10c43f0d421868c5770c5633099b18d747b119cb562cdcce5f60bd9683d4c"
     },
     "Sources/MLXLoRAStudio/Views/PythonPickerSection.swift": {
       "size": 7829,
-      "sha256": "59d0c385e38c5af00e12d3f13dd19784aad1242cfa64fd8d604a9fa9d7356501",
-      "executable": true
+      "sha256": "59d0c385e38c5af00e12d3f13dd19784aad1242cfa64fd8d604a9fa9d7356501"
     },
     "Sources/MLXLoRAStudio/Views/RunsView.swift": {
-      "size": 40503,
-      "sha256": "685628ca44a5dd87b7c495453b6bbd4bcf47c8587a3c04fb118bcf91b88673a5",
-      "executable": true
+      "size": 42183,
+      "sha256": "6643798e3b7c83c12f8ad1d4f09ee4518a4e40481abad19d1a0c0ede1a4049e8"
     },
     "Sources/MLXLoRAStudio/Views/SettingsView.swift": {
-      "size": 13364,
-      "sha256": "0f574e014193910dcef5cea880d1e22117a76dc3966e1ef1d97ab255793ac988",
-      "executable": true
+      "size": 13421,
+      "sha256": "4731babd3f7ceb43809b90af34443f210d794298e0459a9f4ab162e64c63dd76"
     },
     "Sources/MLXLoRAStudio/Views/SharedControls.swift": {
       "size": 40359,
-      "sha256": "1f2c472ebdc3a6ea604573bdbad5af102da0e3db08f44a9c7a5b0f73d7f0e8c9",
-      "executable": true
+      "sha256": "1f2c472ebdc3a6ea604573bdbad5af102da0e3db08f44a9c7a5b0f73d7f0e8c9"
     },
     "Sources/MLXLoRAStudio/Views/SidebarView.swift": {
       "size": 6408,
-      "sha256": "d80936d5fa9bb2893f3b3b1d063e76252da05b45c445c01d0f35b3d0164221fa",
-      "executable": true
+      "sha256": "d80936d5fa9bb2893f3b3b1d063e76252da05b45c445c01d0f35b3d0164221fa"
     },
     "Sources/MLXLoRAStudio/Views/SyntheticDataView.swift": {
       "size": 31775,
-      "sha256": "a6750b8a8d6d702806a439bf9aa60a2c17a840a2fd21e8b4d703f8eb964f5a8a",
-      "executable": true
+      "sha256": "a6750b8a8d6d702806a439bf9aa60a2c17a840a2fd21e8b4d703f8eb964f5a8a"
     },
     "Sources/MLXLoRAStudio/Views/TrainingView.swift": {
-      "size": 33335,
-      "sha256": "31e0c4b64ba5632cbdf561f7d389439e86b6951e19eb5c32ad0f79dadff29657",
-      "executable": true
+      "size": 40071,
+      "sha256": "07b5134c9651137c7204a66ff162b5a316a6fc955bdbfc25a1ef52cf49da1bed"
     },
     "Sources/Media/app_algorythm_guide.png": {
-      "size": 1776165,
-      "sha256": "62b49984e43e6417eab5e5623277e40874411dd3c18b61735fe27140b27ddc22",
-      "executable": true
+      "size": 683072,
+      "sha256": "d9af73ed610d755398f4f450d4969194bba1656283c587a78dd61345070b351d"
+    },
+    "Sources/Media/app_dpo_run.png": {
+      "size": 824014,
+      "sha256": "4d83f16bb6d8e97b55bfd1ffb2644d76d874d8c299f19045770342f912bf7845"
     },
     "Sources/Media/app_live_metrics.png": {
-      "size": 1515066,
-      "sha256": "4ba52c6ce4bd3465b0e1534eccef62ee8d875f44b00b2bce220885a2ba849fc9",
-      "executable": true
+      "size": 608586,
+      "sha256": "9232ae5ad1cb74c72ee833ea520f1ec7d977cb71f3c754bff213810cb481eb53"
+    },
+    "Sources/Media/app_orpo_run.png": {
+      "size": 831871,
+      "sha256": "a884c51af443fc71ab05f6d4d837cfd66069762fc63bb51b19375da66b9dd8f2"
     },
     "Sources/Media/app_runs.png": {
-      "size": 1066091,
-      "sha256": "0d63528e6de9bf2871fc12c56030af941fcc188005a9c7a039d2e5d69a98a19c",
-      "executable": true
+      "size": 413475,
+      "sha256": "0b86a86a718d13166bd8bbe1a955982a9d7b65236b581060389e5291ce58c082"
     },
-    "Sources/Media/app_symthetic_data.png": {
-      "size": 1587818,
-      "sha256": "be54f6464e186961a9f339b80e6ac95eab3609b78654864aa7d179b94811f702",
-      "executable": true
+    "Sources/Media/app_sft_run.png": {
+      "size": 864810,
+      "sha256": "7008dc976b32b8802ca27ac0b048987d9763c7a01e010b80aa4e8328ea3bc415"
     },
     "Sources/Media/app_train.png": {
-      "size": 1642300,
-      "sha256": "5e53d6cbd6345b1215550dbe370ed4a7f74f813ecccf457a8e40ec27ad275cbb",
-      "executable": true
+      "size": 864810,
+      "sha256": "7008dc976b32b8802ca27ac0b048987d9763c7a01e010b80aa4e8328ea3bc415"
     },
     "Sources/Media/app_train_active.png": {
-      "size": 1887751,
-      "sha256": "ca5b65716c9b4c84bd9f9fb1f8b41223f05fe6d2394cb6422dae89d340239d41",
-      "executable": true
+      "size": 824014,
+      "sha256": "4d83f16bb6d8e97b55bfd1ffb2644d76d874d8c299f19045770342f912bf7845"
     },
     "Sources/Media/app_upload.png": {
-      "size": 1499005,
-      "sha256": "48bd00358a5fca3644f7136ce76457002467d2d793185158cd95f500e8ba81e6",
-      "executable": true
+      "size": 555153,
+      "sha256": "dd8340f70f5dad03580daf173920a25c4b3782070c0e6cd6ab69b4c0abb2aca0"
     },
     "Sources/Media/logo.png": {
       "size": 2595601,
-      "sha256": "c2e7355cba237cc7977b5ae2e829012f6808a35edf5460e48e9001b2e6990878",
-      "executable": true
+      "sha256": "c2e7355cba237cc7977b5ae2e829012f6808a35edf5460e48e9001b2e6990878"
     },
     "Sources/Media/logo_ultra-wide.png": {
       "size": 2296657,
-      "sha256": "b5c74b3aa91c821b0cf446f1f0fcd7650088680eb7d9e26b8f44fe3e118d70f9",
-      "executable": true
+      "sha256": "b5c74b3aa91c821b0cf446f1f0fcd7650088680eb7d9e26b8f44fe3e118d70f9"
     },
     "Tests/MLXLoRAStudioTests/TrainingConfigTests.swift": {
-      "size": 14690,
-      "sha256": "261738c2dedfd7c1ded11083518e36c271ae8a78e32f3bcaea7e029438c573d0",
-      "executable": true
+      "size": 18406,
+      "sha256": "d135c1763c680b8eef23bd880fb76530a38a3ca00051020b87ede2393b2d175b"
     },
     "Tests/test_training_runner.py": {
-      "size": 19557,
-      "sha256": "5446451d2dd47aab9f7cb89fc45545f41f872e313c557ec3c331a3b7d1a98c51",
-      "executable": true
+      "size": 29223,
+      "sha256": "f0808cef90474398daec2389bb991d0aa4286440e6d8a5f5281dd7066c61f9c7"
+    },
+    "apple/signing.local.env.example": {
+      "size": 836,
+      "sha256": "d84929124d9255e8c7161e1923d8751e330a8c572bfcbffc6f994e3a20c2000d"
+    },
+    "docs/.nojekyll": {
+      "size": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "docs/Acknowledgements.md": {
+      "size": 5190,
+      "sha256": "916b08d6bb5a20120b4d2002c193a22d0c51c78124efc723e11bccb551bb862a"
     },
     "docs/Algorithm-Guide.md": {
-      "size": 39,
-      "sha256": "2120c43f09f53be51c175435282bc01ca33f1b89b5f603b9172472b93a106ebe",
-      "executable": true
+      "size": 9950,
+      "sha256": "fbc85e1b0097755998547ac0382c74e8ad0e53cb7f75b6a41f64e64a14c41075"
     },
     "docs/CPO.md": {
-      "size": 4056,
-      "sha256": "6de2f5c37526524a948b7533a1cfd3a75dc897fd94a98fe14172337284d62d91",
-      "executable": true
+      "size": 4397,
+      "sha256": "63221ca988f71dc9dcae3e8d45e5c3877b4357e197d0e8c6aa04d9e2349f8818"
     },
     "docs/DPO.md": {
-      "size": 5423,
-      "sha256": "a21f89c2f2a87a5a264d5bfd13379ea5ad1852bc664a9465ab818d42c23f554f",
-      "executable": true
+      "size": 5460,
+      "sha256": "5a749fa2b8b99d0a4ae355536677421be4571b8126de09eaa1b3130ef9621a44"
+    },
+    "docs/DSLA.md": {
+      "size": 2187,
+      "sha256": "4579e632535054400e678b41547186d7f35795fb4f3a183bf73ccdc898311973"
     },
     "docs/DoRA.md": {
-      "size": 3115,
-      "sha256": "be254b3719ad9023bee41ec0836fa0d1bcc34a075b9f72640c793196a7fb37a3",
-      "executable": true
+      "size": 3152,
+      "sha256": "dea2a1c8a54083dc167cb0841fb3d17ae9636a1bd37a748c1f830b642897bfb7"
     },
     "docs/Dynamic-Fine-Tuning.md": {
-      "size": 1097,
-      "sha256": "73c773ccf9cc07c221606ce91e0326197599f28ce98b4088480fae983e3fd997",
-      "executable": true
+      "size": 1400,
+      "sha256": "1cf166e7e0d8a12141279133c5d089d258d183324bae079442d509b2e7206257"
     },
     "docs/FTPO.md": {
-      "size": 1753,
-      "sha256": "8beda91fb7618d599e7f28b65ae88708042b9884ef13dc9c2badfe6dc27ef268",
-      "executable": true
+      "size": 2269,
+      "sha256": "1208bb29335530f58f58f8c4fa869119aef542fc058eb90e4f23e3bf4c17c8de"
     },
     "docs/Full-Fine-Tuning.md": {
-      "size": 2694,
-      "sha256": "fb109384644b077f5f587bf1c8314ff127be8a093a05231877db669038b2d89d",
-      "executable": true
+      "size": 3015,
+      "sha256": "e32fc4c63fc40f3032b1a596d2ddfbdfc86e20af85f3596ffa86c9b1c5db9393"
     },
     "docs/GRPO.md": {
-      "size": 13950,
-      "sha256": "e24f10b4a65ddae24175574503154390908998b4162aa0f5b61b91edabcd0b96",
-      "executable": true
+      "size": 13921,
+      "sha256": "13941bf9bd1296dd48529f02c97629bfb29d8013acfc5e60b04aa6eae7a7cfb8"
+    },
+    "docs/KLPO.md": {
+      "size": 1916,
+      "sha256": "564c232287e2b9df2bc4775b4a21346ebe176249756adeabf8e9691308dc9d57"
     },
     "docs/Live-Metrics.md": {
-      "size": 36,
-      "sha256": "c939aaa5c02fc6749d304490c749b8bbf34302b133d8fecf43abddd189fe21c2",
-      "executable": true
+      "size": 1824,
+      "sha256": "28e4eb34b43224e44915e0b2f55a6dbf0989aad38d16c144cf6fda630731159d"
     },
     "docs/LoRA.md": {
-      "size": 4339,
-      "sha256": "390174681fef1cdfbad043eb7cf361e71a3c5409f45d1a0709eeca634ecfea4f",
-      "executable": true
+      "size": 4376,
+      "sha256": "e8308e7aa7c82ec02ee8db535e099465386389ee41a12843ed62d1f522272d5d"
+    },
+    "docs/MCP-Server.md": {
+      "size": 2027,
+      "sha256": "3624a7feadce5deebe72b89f5a98c619d3f8554da0f62a8da4288f6b725c92b7"
+    },
+    "docs/Notebooks.md": {
+      "size": 3527,
+      "sha256": "3e16633a780ae90d86e8cc345ca2221eb8a8eb292a6230230f2ff97cf255888b"
     },
     "docs/ORPO.md": {
-      "size": 4334,
-      "sha256": "95b13d3dfc044de1f33624452590150064965be5b81ff3818c0868e0678266c3",
-      "executable": true
+      "size": 4381,
+      "sha256": "dc840a5628b5321add7fc8642bbaa5714449fc2bd836390337cbce5f879988f0"
     },
     "docs/Online-DPO.md": {
-      "size": 5129,
-      "sha256": "e7b5d473e3822e976517025690986852a953a9ccd87ae2c6a3900ac55c8dd88e",
-      "executable": true
+      "size": 5248,
+      "sha256": "bae52cbe19cc9fed7e0fae9c42102da9691942be19c7caafd81b00bce30c7b5c"
     },
     "docs/Optimizers.md": {
-      "size": 7249,
-      "sha256": "31a6131bcbb571817526bb4a9b5d8ed53a7fd69814d12123dede1c558b257bc1",
-      "executable": true
+      "size": 7384,
+      "sha256": "50579a193acaf93cc318029fb59f52e8ad9575d64d31aa77965ea3a1afdcc4b2"
     },
     "docs/PPO.md": {
-      "size": 5436,
-      "sha256": "9aa89fc3c26a7d926a20f35dff7f1863b1b818ea6c6b79a9c6ae15041fd0487c",
-      "executable": true
+      "size": 5473,
+      "sha256": "82d827607bf8f7f33e714b04146119a1dfd9ffc2f4be0776a9edafeb2c7f719e"
     },
     "docs/QAT.md": {
-      "size": 5466,
-      "sha256": "9b2560375a2558d8b4ecd8d6b168112c1777520c55f5e39e4757fc1ea4bf4fd3",
-      "executable": true
+      "size": 5656,
+      "sha256": "c52ddf940e5e50112359fa678b3cb4bd81523819adfcfc2be7f9f5bcaf42e33a"
     },
     "docs/QLoRA.md": {
-      "size": 4895,
-      "sha256": "6443732630bb0d190266c75528301069409f88f6e26fb8028310e1618cb444e2",
-      "executable": true
+      "size": 4948,
+      "sha256": "881ce654a5321f860f3b7d3ce5c6bceaee9d6c126341f2ad15879c2e4f608e46"
     },
     "docs/RLHF-Reinforce.md": {
-      "size": 4516,
-      "sha256": "7958518f5891791d106c094f94f3dd85ba4becf1c52870824a1cb08b006cc7f1",
-      "executable": true
+      "size": 4748,
+      "sha256": "d5cdb5bece86c7e7dd5f70122e4a4169a5c9f25dedc6e8e6da2a8e89ec739cc3"
     },
     "docs/Runs.md": {
-      "size": 28,
-      "sha256": "27c67b74f7eefd28cf3144b7ad1ffa7dd91871c8fa4e22c74f2bb942773d0823",
-      "executable": true
+      "size": 1523,
+      "sha256": "11114e1a128a8d994d718760bd1e97812fe44c88eb55c13d4acd2f727bec4e91"
     },
     "docs/SFT.md": {
-      "size": 9810,
-      "sha256": "0eb90a8da603c19b38d257569e91054ec047120acd425f71db2213b23bc59007",
-      "executable": true
+      "size": 9990,
+      "sha256": "2bbbd5a0b157bada5674cc0c957bb2aca2d6b341ca3c5ce02aef2745369e3b32"
     },
     "docs/Settings-and-Onboarding.md": {
-      "size": 45,
-      "sha256": "0fb2258fa38f3638f35f952ee2cfffbad126abeafda02dae1f617b1abc9e7199",
-      "executable": true
+      "size": 1751,
+      "sha256": "251ea54fcf2cc984c8a4d636d1b1ecd7b8bb0a6d6c9e125e93dd8590ad89a734"
     },
     "docs/Train.md": {
-      "size": 29,
-      "sha256": "39e908444fc3da798c0f52f7b0248d5b2c4f743498251ea56975ab3109ff17d9",
-      "executable": true
+      "size": 3494,
+      "sha256": "4d3e820a0fc72c4f84ae88b5631fcbf5c31b3958fae22a915f6878e4ca6b9fd3"
     },
     "docs/Upload-to-HF.md": {
-      "size": 36,
-      "sha256": "0e5c790d893f6d8fb644f66029617e03f457b29a9d58a9a40354bc8669bfcfd3",
-      "executable": true
+      "size": 1368,
+      "sha256": "977d4f149f66c2ac42484bc30597ffd11e8f2b29f69e0cd1a7ac8361424f1aa0"
     },
     "docs/XPO.md": {
-      "size": 4444,
-      "sha256": "1b142bb082ff514b9f3fb0bcbe9d039052dea3316e190b05187858fb0457cceb",
-      "executable": true
+      "size": 4633,
+      "sha256": "c8c1fcf458f7f68a24645f9c3058438b4bbe0d096440a71c5a40e2401e28dacb"
     },
     "docs/_Sidebar.md": {
-      "size": 769,
-      "sha256": "0b9c6c8b9a23a13f235796949716000a26e244b6a6c2f088e341042aceb9fd74",
-      "executable": true
+      "size": 1240,
+      "sha256": "8e71adafb63fdb1e9a5e487e63077ce396d71ec3510d1dded90a5368b54f1941"
+    },
+    "docs/_navbar.md": {
+      "size": 221,
+      "sha256": "e9f9fe4347172a3446cf3273f10ff4d6c9852744c62d523c5b2018b74dc002a2"
+    },
+    "docs/assets/site.css": {
+      "size": 18117,
+      "sha256": "8c8af1cce98fc5f223cd1b5f17fd2ad5eb4a38585ab1d3d573d68344ff43cf67"
+    },
+    "docs/assets/site.js": {
+      "size": 1128,
+      "sha256": "3fcb633d859c0a7d9449454f7538741a4af05dabcbf38e92fde29417c830c65f"
+    },
+    "docs/index.html": {
+      "size": 1677,
+      "sha256": "36cbad9cd444d48b8cc16eea0fc8081dc214cba9ac8f2b63a3bbd5e673605161"
     },
     "docs/index.md": {
-      "size": 4769,
-      "sha256": "e0d70a93c86712126d42c2bb9cffc9d29fec1a5dea478fc265194fb069a049e6",
-      "executable": true
+      "size": 9767,
+      "sha256": "1e93deccf59e011cc14fb76bf701645f65da2c5451bce5723dad8158cf624509"
     },
     "script/build_and_run.sh": {
-      "size": 13956,
-      "sha256": "6331d883a98854b46e4646c8218b885d87dcbc099fb03b1f802d0f7256fe56a4",
-      "executable": true
+      "size": 15704,
+      "sha256": "ec5a45171d3ef404df3070923aac36ac467564222117701d81e3c0fe2493b4b8"
     },
     "version": {
       "size": 6,
-      "sha256": "be695fc8092ad3706d7d7d3b5104e1eaf8fe69666e5958e375c9952a06fa9514",
-      "executable": true
+      "sha256": "2985be8b28d3ade858e8d8fb4bc22f565b1bf6020dff982dce141f7721b9999c"
     }
   }
 }

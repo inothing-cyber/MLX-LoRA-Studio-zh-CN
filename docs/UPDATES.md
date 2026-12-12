@@ -1,6 +1,6 @@
 # 跟随官方版本维护
 
-本仓库当前只审定官方 v2.0.3，commit `69e34a31aca717b6d5a0a4f5306e25cf7c0b18f1`。译文、显示补丁、读数修复与官方版本锁分开保存。官方更新不会自动覆盖本机中文版；旧中文版也不会自动获得新版功能。
+本仓库当前只审定官方 v3.0.0，commit `ed9af61a4cd67fd587209f064dcdd404440b344f`。该提交是与官方 DMG 训练脚本匹配的构建基线。GitHub 发行标签当前指向 `38354a2ecf9205ce4c3bb2b38a74c9e7dac6a570`，含另外两项修改。版本锁分别追踪构建基线和已审查标签。官方更新不会自动覆盖本机中文版；旧中文版也不会自动获得新版功能。
 
 ## 发现新版
 
@@ -54,12 +54,12 @@ python3 tools/localize.py prepare --source .cache/candidate --output .build/cand
 ```sh
 python3 tools/check_public.py
 python3 tools/validate.py --source .cache/candidate --python /path/to/python
-python3 tools/build.py --source .cache/candidate --original-app "/path/to/official.app" --output dist
+python3 tools/build.py --source .cache/candidate --original-app "/path/to/official.app" --output dist --public-package
 ```
 
 核对对应版本的配置／命令、原有测试、读数与输入显示、代表性界面、窄窗及日志操作。必要时另行安排小规模真实训练；训练模型、数据与输出留在本地，不进入仓库。改动测试后应重新核对脚本中的预期数量，不能只改测试数量以掩盖失败。
 
-发布标签应同时包含官方版本和汉化修订，例如 `v2.0.3-zh.20261021`。在 Releases 上传应用 ZIP、SHA256SUMS 和说明，明确“非官方”、适配版本、修改范围、签名／公证状态与已知边界。仓库没有自动公开发布安装包的工作流。
+发布标签应同时包含官方版本和汉化修订，例如 `v3.0.0-zh.20261212`。在 Releases 上传应用 ZIP、SHA256SUMS 和说明，明确“非官方”、适配版本、修改范围、签名／公证状态与已知边界。仓库没有自动公开发布安装包的工作流。
 
 用户安装前等待 Studio 自己的任务结束，保存原版本，再正常替换中文版。构建工具不结束进程、不安装应用，也不更新 Python 环境。出现问题可以退出空闲 Studio 后恢复保留的旧应用；不要清空训练目录或用户配置作为常规回退方式。
 

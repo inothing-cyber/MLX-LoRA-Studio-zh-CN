@@ -1,17 +1,16 @@
 TrainingView.swift:33	训练
 TrainingView.swift:34	\(store.training.trainMode.title) 使用 \(store.training.trainType.title)
-TrainingView.swift:75	训练
-TrainingView.swift:174	LoRA 设置
-TrainingView.swift:236	LM Studio 导出名称
-TrainingView.swift:264	输出
-TrainingView.swift:265	运行目录名称
-TrainingView.swift:272	根目录：\(outputRoot)
-TrainingView.swift:278	完整 VLM 导出目录（可选）
-TrainingView.swift:371	训练后导出完整 VLM
-TrainingView.swift:487	默认
-TrainingView.swift:496	使用全部默认项
-TrainingView.swift:525	导入
-TrainingView.swift:635	默认
+TrainingView.swift:77	训练
+TrainingView.swift:225	LoRA 设置
+TrainingView.swift:287	LM Studio 导出名称
+TrainingView.swift:315	输出
+TrainingView.swift:316	运行目录名称
+TrainingView.swift:323	根目录：\(outputRoot)
+TrainingView.swift:329	完整 VLM 导出目录（可选）
+TrainingView.swift:429	训练后导出完整 VLM
+TrainingView.swift:614	默认
+TrainingView.swift:624	使用全部默认项
+TrainingView.swift:653	导入
 LiveRunPanel.swift:34	显示运行控制台
 LiveRunPanel.swift:47	已暂停
 LiveRunPanel.swift:47#1	运行中
@@ -45,9 +44,9 @@ LiveMetricsView.swift:162	全部指标
 LiveMetricsView.swift:163	训练器报告过的所有指标。验证和测试指标保留各自的原始 split 前缀。
 LiveMetricsView.swift:167	尚无指标。
 LiveMetricsView.swift:192	最新值
-LiveMetricsView.swift:193#0	最小值
-LiveMetricsView.swift:194#0	最大值
-LiveMetricsView.swift:195#0	数量
+LiveMetricsView.swift:193	最小值
+LiveMetricsView.swift:194	最大值
+LiveMetricsView.swift:195	数量
 LiveMetricsView.swift:248	最近报告
 LiveMetricsView.swift:249	最近几条训练器报告的原文，便于结合上下文分析图表中的突变。
 LiveMetricsView.swift:254	尚无报告。
@@ -112,9 +111,9 @@ RunsView.swift:588	自动发现的指标
 RunsView.swift:598	正在收集样本…
 RunsView.swift:616	全部指标
 RunsView.swift:637	最新值
-RunsView.swift:638#0	最小值
-RunsView.swift:639#0	最大值
-RunsView.swift:640#0	数量
+RunsView.swift:638	最小值
+RunsView.swift:639	最大值
+RunsView.swift:640	数量
 RunsView.swift:689	数据集运行设置
 RunsView.swift:695	数据集运行设置
 RunsView.swift:696	无法解码此目录中的 synthetic_spec.json。原始文件仍保存在磁盘上，可自行查看。

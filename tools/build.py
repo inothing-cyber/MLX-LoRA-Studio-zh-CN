@@ -5,10 +5,13 @@ import argparse
 import hashlib
 import json
 import plistlib
+import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
+import zipfile
 import localize
 from upstream import read_lock
 
@@ -42,11 +45,71 @@ def verify_original(app,lock):
     if info['CFBundleShortVersionString']!=lock['version']:raise ValueError('Unreviewed official app version')
     return actual
 
+def distribution_extras(root):
+    """Identify Git metadata and generated Python caches in the bundled support."""
+    return sorted(p for p in root.rglob('*') if p.name in {'.git','__pycache__'}
+                  and not any(part in {'.git','__pycache__'} for part in p.relative_to(root).parts[:-1]))
+
+def prepare_distribution_support(support):
+    """Remove packaging metadata and replace checkout paths in the vendor README."""
+    for path in distribution_extras(support):
+        if path.is_dir() and not path.is_symlink():
+            shutil.rmtree(path)
+        else:
+            path.unlink()
+    readme=support/'vendor/mlx-lm-lora/README.md'
+    original=readme.read_bytes()
+    cleaned,count=re.subn(rb'/(?:Users|home)/[^/\s"<>]+/[^\s"<>]+',
+                          b'/path/to/adapters',original)
+    if count:
+        readme.write_bytes(cleaned)
+    return count
+
+def verify_distribution_support(support, original_support, readme_replacements):
+    baseline=manifest(original_support)
+    excluded={item.relative_to(original_support).as_posix()
+              for item in distribution_extras(original_support)}
+    retained={name:record for name,record in baseline.items()
+              if not any(name==entry or name.startswith(entry+'/') for entry in excluded)}
+    published=manifest(support)
+    readme='vendor/mlx-lm-lora/README.md'
+    if readme_replacements:
+        expected,count=re.subn(rb'/(?:Users|home)/[^/\s"<>]+/[^\s"<>]+',
+                               b'/path/to/adapters',(original_support/readme).read_bytes())
+        if count!=readme_replacements or (support/readme).read_bytes()!=expected:
+            raise ValueError('Unexpected vendor README change')
+        retained.pop(readme)
+        published.pop(readme)
+    if published!=retained:
+        raise ValueError('Packaged runtime differs from the reviewed official payload')
+    return len(published)
+
+def write_public_archive(app, archive):
+    """Write a UTF-8 ZIP with file modes and without local filesystem metadata."""
+    with zipfile.ZipFile(archive,'w',compression=zipfile.ZIP_DEFLATED) as output:
+        for path in [app,*sorted(app.rglob('*'))]:
+            if path.is_symlink():
+                raise ValueError('Review the application symlink before public packaging')
+            name=path.relative_to(app.parent).as_posix()
+            info=zipfile.ZipInfo(name+'/' if path.is_dir() else name)
+            info.create_system=3
+            mode=path.stat().st_mode
+            info.external_attr=(stat.S_IFMT(mode)|(mode&0o777))<<16
+            if path.is_dir():
+                info.external_attr|=0x10
+                output.writestr(info,b'')
+            else:
+                info.compress_type=zipfile.ZIP_DEFLATED
+                with path.open('rb') as source, output.open(info,'w') as target:
+                    shutil.copyfileobj(source,target)
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--original-app',type=Path,required=True)
     parser.add_argument('--source',type=Path,default=PROJECT/'.cache/upstream')
     parser.add_argument('--output',type=Path,default=PROJECT/'dist')
+    parser.add_argument('--public-package',action='store_true',
+                        help='Omit Git metadata and Python caches and sanitize vendor README examples')
     args=parser.parse_args()
     if sys.platform!='darwin':raise SystemExit('Building the macOS app requires macOS and Xcode.')
     original=args.original_app.resolve();destination=args.output.resolve()
@@ -65,7 +128,8 @@ def main():
         shutil.copytree(original,app,symlinks=True)
         binary=app/'Contents/MacOS/MLXLoRAStudio'
         cache=Path(temporary)/'module-cache'
-        sources=sorted(p.relative_to(PROJECT).as_posix() for p in (PROJECT/'Sources/MLXLoRAStudio').rglob('*.swift'))
+        sources=sorted(p.relative_to(PROJECT).as_posix() for p in (PROJECT/'Sources/MLXLoRAStudio').rglob('*.swift')
+                       if not p.name.startswith('._'))
         command=['xcrun','swiftc','-target','arm64-apple-macosx14.0',
                  '-module-cache-path',str(cache),'-file-prefix-map',str(PROJECT)+'=.',
                  '-debug-prefix-map',str(PROJECT)+'=.',
@@ -76,11 +140,15 @@ def main():
             raise ValueError('Compiler embedded a personal build path; packaging stopped.')
         info_path=app/'Contents/Info.plist'
         info=plistlib.loads(info_path.read_bytes())
+        display_name=app.stem
+        for key in ('CFBundleDisplayName','CFBundleName'):
+            info[key]=display_name
         info['CFBundleDevelopmentRegion']='zh-Hans';info['CFBundleLocalizations']=['zh-Hans']
         info_path.write_bytes(plistlib.dumps(info,sort_keys=False))
         resources=app/'Contents/Resources'
         language=resources/'zh-Hans.lproj';language.mkdir(exist_ok=True)
-        (language/'InfoPlist.strings').write_text('"CFBundleDisplayName" = "MLX LoRA Studio";\n')
+        (language/'InfoPlist.strings').write_text(
+            ''.join(f'"{key}" = "{display_name}";\n' for key in ('CFBundleDisplayName','CFBundleName')), encoding='utf-8')
         notices=resources/'OpenSourceLicenses';notices.mkdir()
         shutil.copy2(PROJECT/'LICENSE',notices/'MLX-LoRA-Studio-MIT.txt')
         shutil.copy2(PROJECT/'licenses/mlx-lm-lora-Apache-2.0.txt',notices/'mlx-lm-lora-Apache-2.0.txt')
@@ -96,17 +164,26 @@ def main():
             mode=(reference.stat().st_mode&0o777) if reference.exists() else (0o755 if path.is_dir() else 0o644)
             path.chmod(mode)
         binary.chmod(0o755)
+        support=Path('Contents/Resources/StudioSupport')
+        if args.public_package:
+            readme_replacements=prepare_distribution_support(app/support)
+            payload_files=verify_distribution_support(app/support,original/support,readme_replacements)
+        else:
+            if manifest(app/support)!=manifest(original/support):raise ValueError('Backend payload changed')
+            payload_files=len(manifest(app/support))
         subprocess.run(['codesign','--force','--deep','--sign','-',str(app)],check=True)
         subprocess.run(['codesign','--verify','--deep','--strict',str(app)],check=True)
-        support=Path('Contents/Resources/StudioSupport')
-        if manifest(app/support)!=manifest(original/support):raise ValueError('Backend payload changed')
         if manifest(original)!=expected:raise ValueError('Official app changed during build')
         archive=stage/('MLX-LoRA-Studio-zh-CN-'+lock['version']+'-'+lock['translation_revision']+'.app.zip')
-        subprocess.run(['ditto','-c','-k','--keepParent',str(app),str(archive)],check=True)
+        if args.public_package:
+            write_public_archive(app,archive)
+        else:
+            subprocess.run(['ditto','-c','-k','--norsrc','--keepParent',str(app),str(archive)],check=True)
         (stage/'SHA256SUMS').write_text(digest(archive)+'  '+archive.name+'\n')
         report={'app_version':lock['version'],'translation_revision':lock['translation_revision'],
-                'source_commit':lock['commit'],'backend_file_count':len(manifest(app/support)),
+                'source_commit':lock['commit'],'verified_support_file_count':payload_files,
                 'backend_bytes_unchanged':True,'official_app_unchanged':True,
+                'public_package':args.public_package,
                 'native_sha256':digest(binary),'archive_sha256':digest(archive),
                 'signature':'local ad-hoc; not notarized','installed_or_launched':False,
                 'personal_build_paths_in_native_binary':False,

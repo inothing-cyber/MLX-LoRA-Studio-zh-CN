@@ -108,5 +108,59 @@
     "after": "Text(StudioL10n.display(type.title)).tag(type)",
     "count": 1,
     "purpose": "Translate the display-only FULL choice; rawValue and selection tag stay identical."
+  },
+  {
+    "file": "Sources/MLXLoRAStudio/Views/MCPServerView.swift",
+    "before": "Text(controller.status)",
+    "after": "Text(StudioL10n.display(controller.status))",
+    "count": 1
+  },
+  {
+    "file": "Sources/MLXLoRAStudio/Views/MCPServerView.swift",
+    "before": "Text(connectionStatus)",
+    "after": "Text(StudioL10n.display(connectionStatus))",
+    "count": 1
+  },
+  {
+    "file": "Sources/MLXLoRAStudio/Views/MCPServerView.swift",
+    "before": "Text(currentStatus)",
+    "after": "Text(StudioL10n.display(currentStatus))",
+    "count": 1
+  },
+  {
+    "file": "Sources/MLXLoRAStudio/Views/MCPServerView.swift",
+    "before": "Text(run.status.capitalized)",
+    "after": "Text(StudioL10n.display(run.status.capitalized))",
+    "count": 1
+  },
+  {
+    "file": "Sources/MLXLoRAStudio/Views/MCPServerView.swift",
+    "before": "\\(selectedRun.status.capitalized)",
+    "after": "\\(StudioL10n.display(selectedRun.status.capitalized))",
+    "count": 1
+  },
+  {
+    "file": "Sources/MLXLoRAStudio/Views/TrainingView.swift",
+    "before": "ForEach(DSLALatentVariant.allCases) { Text($0.title).tag($0) }",
+    "after": "ForEach(DSLALatentVariant.allCases) { Text(StudioL10n.display($0.title)).tag($0) }",
+    "count": 1
+  },
+  {
+    "file": "Sources/MLXLoRAStudio/Views/TrainingView.swift",
+    "before": "ForEach(DSLALatentPooling.allCases) { Text($0.title).tag($0) }",
+    "after": "ForEach(DSLALatentPooling.allCases) { Text(StudioL10n.display($0.title)).tag($0) }",
+    "count": 1
+  },
+  {
+    "file": "Sources/MLXLoRAStudio/Views/TrainingView.swift",
+    "before": "ForEach(KLPORoute.allCases) { Text($0.title).tag($0) }",
+    "after": "ForEach(KLPORoute.allCases) { Text(StudioL10n.display($0.title)).tag($0) }",
+    "count": 1
+  },
+  {
+    "file": "Sources/MLXLoRAStudio/Views/TrainingView.swift",
+    "before": "ForEach(KLPOKLEstimator.allCases) { Text($0.title).tag($0) }",
+    "after": "ForEach(KLPOKLEstimator.allCases) { Text(StudioL10n.display($0.title)).tag($0) }",
+    "count": 1
   }
 ]
